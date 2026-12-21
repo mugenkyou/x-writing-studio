@@ -1,3 +1,4 @@
+import { VERSION } from "@/lib/links";
 import { DownloadButton } from "./DownloadButton";
 
 export function Hero() {
@@ -9,7 +10,7 @@ export function Hero() {
         <DownloadButton />
         <a href="#interface" className="btn btn-line">Try the interface</a>
       </div>
-      <p className="kicker mt-5 text-muted">Free · No account · No tracking</p>
+      <p className="kicker mt-5 text-muted">v{VERSION} · Free · No account · No tracking</p>
       <img
         src="/product.webp"
         width={2400}

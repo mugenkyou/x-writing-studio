@@ -10,6 +10,14 @@ export default function Download() {
       <p>Version {VERSION} for desktop Google Chrome. It is not yet on the Chrome Web Store, so you install it by hand. It takes about two minutes.</p>
       <p><a href={ZIP}>Download write-only-for-x-v{VERSION}.zip</a> or see all <a href={RELEASES}>GitHub releases</a>.</p>
 
+      <h2>What’s new in v{VERSION}</h2>
+      <ul>
+        <li>Editorial <strong>My profile</strong> view with real X data, native actions, and responsive dark/light styling.</li>
+        <li>Redesigned <strong>Writing Dashboard</strong> with a 14-day activity chart (draft updates vs confirmed publishes) and fixed empty/goal states.</li>
+        <li>Stricter <strong>My posts</strong> vs <strong>Drafts</strong> separation (excludes reposts, replies, Home posts, and other profiles without deleting local data).</li>
+        <li>Newest-first post ordering, even when X omits timestamps, plus a subtle Star on GitHub link in the sidebar footer.</li>
+      </ul>
+
       <h2>Download and extract</h2>
       <p>Download the ZIP and extract it into a folder you will keep, not one you clean out regularly. Inside is a folder named <code>extension</code> containing <code>manifest.json</code>.</p>
       <p>You can also download the whole repository from <a href={GITHUB}>GitHub</a> (Code, then Download ZIP). The <code>extension</code> folder is at its top level.</p>

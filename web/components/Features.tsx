@@ -4,7 +4,9 @@ const FEATURES = [
   ["Native composer", "You type into X’s own box, with a weighted character count, word count and autosave."],
   ["Local drafts", "Search, rename, duplicate, restore and export as TXT or Markdown."],
   ["Threads", "Build, reorder and check each post, then send them into X one at a time."],
-  ["Post history", "Import your X archive, or collect posts as you visit your profile. It stays on your device."],
+  ["Editorial profile", "Your own profile rendered as a calm writing archive — real X data, native actions, no Who to follow."],
+  ["Writing dashboard", "Local draft stats, a 14-day activity chart distinguishing drafts from confirmed publishes, and recent edits."],
+  ["Post history", "Verified posts from your own profile or X archive, sorted newest-first. Reposts, replies and quotes by others stay out."],
   ["Backgrounds", "Twelve still illustrations, plain black or warm paper."],
 ];
 
