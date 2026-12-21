@@ -7,6 +7,7 @@ const sans = Geist({ subsets: ["latin"], variable: "--f-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono" });
 
 export const metadata: Metadata = {
+  verification: { google: "-ZYQIfhcyFhIuwk58sLLSZOXB2dqbsP72PPqdUNB0Ro" },
   title: "Write Only for X: write on X, skip the scroll",
   description: "A black, quiet writing desk on top of X. Real composer, local drafts and threads, no account, no tracking.",
 };
