@@ -1,0 +1,1058 @@
+/* X Writing Studio — Warm Editorial Focus Styling */
+html {
+  --wo-rail: 0px;
+  --wo-width: 270px;
+  --wo-editor-max: 700px;
+  --wo-font-family:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --wo-font-size: 17px;
+  --wo-line-height: 1.5;
+  --wo-composer-pad-y: 14px;
+  --wo-composer-pad-x: clamp(14px, 2vw, 22px);
+  --wo-composer-min-h: 72px;
+  --wo-accent: #ffffff;
+  --wo-surface-bg: #000000;
+  --wo-ink: #ffffff;
+  --wo-ink-muted: #a3a3a3;
+  --wo-rim: rgba(255, 255, 255, 0.12);
+  --wo-panel-glass: linear-gradient(
+    155deg,
+    rgba(12, 12, 12, 0.9),
+    rgba(0, 0, 0, 0.94)
+  );
+  --wo-panel-border: rgba(255, 255, 255, 0.16);
+  --wo-panel-border-focus: rgba(255, 255, 255, 0.42);
+  --wo-placeholder: rgba(255, 255, 255, 0.48);
+}
+
+html.wo-theme-light {
+  --wo-surface-bg: #f7f4ee;
+  --wo-ink: #1e1b18;
+  --wo-ink-muted: #665e54;
+  --wo-rim: rgba(30, 27, 24, 0.1);
+  --wo-panel-glass: linear-gradient(
+    155deg,
+    rgba(252, 250, 245, 0.93),
+    rgba(247, 244, 238, 0.95)
+  );
+  --wo-panel-border: rgba(30, 27, 24, 0.16);
+  --wo-panel-border-focus: rgba(186, 122, 34, 0.62);
+  --wo-placeholder: rgba(84, 76, 66, 0.62);
+}
+
+html.wo-font-serif {
+  --wo-font-family:
+    Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+}
+html.wo-font-mono {
+  --wo-font-family:
+    ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+html.wo-width-narrow {
+  --wo-editor-max: 580px;
+}
+html.wo-width-comfortable {
+  --wo-editor-max: 700px;
+}
+html.wo-width-wide {
+  --wo-editor-max: 840px;
+}
+
+html.wo-spacing-compact {
+  --wo-composer-pad-y: 8px;
+  --wo-composer-pad-x: clamp(12px, 1.6vw, 18px);
+  --wo-composer-min-h: 54px;
+  --wo-line-height: 1.4;
+}
+
+@media (min-width: 1060px) {
+  html.wo-expanded {
+    --wo-rail: var(--wo-width, 270px);
+  }
+}
+
+.write-only-home:not(.wo-native),
+.write-only-home:not(.wo-native) body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  background: var(--wo-surface-bg) !important;
+}
+
+.write-only-home {
+  & header[role="banner"],
+  & [data-wo-chrome],
+  & [data-testid="sidebarColumn"],
+  & [data-testid="DMDrawer"],
+  & [data-testid="BottomBar"],
+  & [data-testid="FloatingActionButtons_Tweet_Button"],
+  &:not(.wo-native)
+    :is(main, [data-write-only="path"])
+    > :not([data-write-only], #write-only-open, #wo-studio-bar) {
+    display: none !important;
+  }
+
+  & main,
+  & [data-write-only="path"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  & main {
+    min-height: 100dvh !important;
+    padding: 32px 24px 96px calc(var(--wo-rail, 0px) + 24px) !important;
+    box-sizing: border-box !important;
+    isolation: isolate;
+    background: var(--wo-surface-bg) !important;
+  }
+
+  &:not(.wo-native) main {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 2 !important;
+  }
+
+  & main::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(#00000018 0.8px, transparent 1px) center / 4px 4px,
+      radial-gradient(
+        ellipse 48% 36% at calc(50% + var(--wo-rail, 0px) / 2) 38%,
+        rgba(0, 0, 0, 0.58),
+        transparent
+      ),
+      linear-gradient(
+        rgba(0, 0, 0, 0.24),
+        rgba(0, 0, 0, 0.16) 55%,
+        rgba(0, 0, 0, 0.38)
+      ),
+      var(--write-only-scene) center 74% / cover #000000;
+  }
+
+  &.wo-paper main::after {
+    background:
+      radial-gradient(
+        ellipse 70% 60% at calc(50% + var(--wo-rail, 0px) / 2) 32%,
+        rgba(255, 253, 248, 0.65),
+        transparent
+      ),
+      #f7f4ee;
+  }
+
+  &.wo-theme-light:not(.wo-paper) main::after {
+    background:
+      radial-gradient(
+        ellipse 52% 40% at calc(50% + var(--wo-rail, 0px) / 2) 38%,
+        rgba(247, 244, 238, 0.62),
+        rgba(247, 244, 238, 0.18)
+      ),
+      linear-gradient(rgba(247, 244, 238, 0.25), rgba(247, 244, 238, 0.32)),
+      var(--write-only-scene) center 74% / cover #f7f4ee;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(.wo-resizing):not(.wo-native) main {
+      transition: padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+    }
+  }
+
+  @media (max-height: 540px) {
+    & main {
+      padding-block: 70px 110px !important;
+    }
+  }
+
+  &:not(.wo-native) main::before {
+    content: "What’s on your mind today?";
+    font: 400 clamp(22px, 2.6vw, 28px)/1.3 var(--wo-font-family);
+    letter-spacing: -0.025em;
+    margin: 0 auto 22px !important;
+    text-align: center !important;
+    color: var(--wo-ink);
+    text-shadow: 0 2px 18px rgba(14, 13, 12, 0.72);
+    max-width: min(
+      var(--wo-editor-max),
+      calc(100vw - var(--wo-rail, 0px) - 56px)
+    );
+  }
+
+  &.wo-theme-light:not(.wo-native) main::before {
+    text-shadow: 0 1px 14px rgba(247, 244, 238, 0.85);
+  }
+
+  & [data-write-only="path"] {
+    background: transparent !important;
+    flex: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  & [data-write-only="form"] {
+    box-sizing: border-box !important;
+    width: min(
+      var(--wo-editor-max),
+      94vw,
+      calc(100vw - var(--wo-rail, 0px) - 56px)
+    ) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    flex: none !important;
+    padding: var(--wo-composer-pad-y) var(--wo-composer-pad-x) 10px !important;
+    background: var(--wo-panel-glass) !important;
+    backdrop-filter: blur(16px) saturate(118%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 18px 48px rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--wo-panel-border) !important;
+    border-radius: 20px !important;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+    overflow: visible;
+  }
+
+  &.wo-theme-light [data-write-only="form"] {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 14px 40px rgba(30, 27, 24, 0.08);
+  }
+
+  & [data-write-only="form"]:focus-within {
+    border-color: var(--wo-panel-border-focus) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 18px 52px rgba(0, 0, 0, 0.32),
+      0 0 0 3px rgba(255, 255, 255, 0.08);
+  }
+
+  & [data-write-only="form"] [data-testid="tweetTextarea_0"] {
+    min-height: var(--wo-composer-min-h) !important;
+    caret-color: var(--wo-accent);
+  }
+
+  &
+    [data-write-only="form"]
+    :is([contenteditable="true"], [data-contents], [data-text]) {
+    color: var(--wo-ink) !important;
+    font-family: var(--wo-font-family) !important;
+  }
+
+  /* New Tailwind X layers a transparent <textarea> over a mirror <div> for
+     hashtag/mention highlighting. Never force opaque color or mismatched font
+     metrics on the textarea, or the two layers render as double text. */
+  & [data-write-only="form"] textarea {
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    caret-color: var(--wo-accent) !important;
+    resize: none !important;
+  }
+
+  & [data-write-only="form"] div:has(> textarea) {
+    min-height: var(--wo-composer-min-h) !important;
+  }
+
+  & [data-write-only="form"] textarea::placeholder {
+    color: var(--wo-placeholder) !important;
+  }
+
+  & [data-write-only="form"] .DraftEditor-root {
+    font-family: var(--wo-font-family) !important;
+    font-size: var(--wo-font-size) !important;
+    line-height: var(--wo-line-height) !important;
+  }
+
+  & [data-write-only="form"] .public-DraftEditorPlaceholder-root {
+    color: var(--wo-placeholder) !important;
+    pointer-events: none;
+  }
+
+  & [data-write-only="form"] .public-DraftEditorPlaceholder-inner {
+    display: none !important;
+  }
+
+  & [data-write-only="form"] .public-DraftEditorPlaceholder-root::before {
+    content: "Write something worth keeping…";
+    font: 400 var(--wo-font-size)/var(--wo-line-height) var(--wo-font-family);
+  }
+
+  /* X paints expanded controls on an opaque sticky footer. */
+  &
+    [data-write-only="form"]
+    :is(
+      div:has([data-testid="tweetButtonInline"]),
+      div:has([data-testid="toolBar"]),
+      [data-testid="toolBar"],
+      [data-testid="toolBar"] div:not([role="button"]),
+      div[style*="background-color: rgb(0, 0, 0)"],
+      div[style*="background-color: rgb(255, 255, 255)"],
+      div[style*="background-color: rgb(21, 32, 43)"]
+    ) {
+    background-color: transparent !important;
+    border-color: var(--wo-rim) !important;
+  }
+
+  &
+    [data-write-only="form"]
+    :is(button, [role="button"]):not([data-testid="tweetButtonInline"]):not(
+      #wo-save
+    ):not(.wo-mini-btn)
+    :is(svg, span) {
+    color: var(--wo-ink-muted) !important;
+  }
+
+  &
+    [data-write-only="form"]
+    :is(button, [role="button"]):not([data-testid="tweetButtonInline"]):hover
+    :is(svg, span) {
+    color: var(--wo-ink) !important;
+  }
+
+  & [data-write-only="form"] [data-testid="toolBar"] svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  & [data-write-only="form"] [data-testid="tweetButtonInline"] {
+    background: var(--wo-ink) !important;
+    border-radius: 999px !important;
+    border: none !important;
+    min-width: 74px !important;
+    min-height: 34px !important;
+    cursor: pointer;
+    transition:
+      opacity 140ms ease,
+      transform 120ms ease;
+  }
+
+  & [data-write-only="form"] [data-testid="tweetButtonInline"],
+  & [data-write-only="form"] [data-testid="tweetButtonInline"] * {
+    color: var(--wo-surface-bg) !important;
+  }
+
+  &
+    [data-write-only="form"]
+    [data-testid="tweetButtonInline"]:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.45 !important;
+    cursor: default;
+  }
+
+  & #write-only-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 999px;
+    background: var(--wo-panel-glass);
+    border: 1px solid var(--wo-panel-border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    animation: write-only-load 0.25s ease;
+  }
+  & #write-only-open a {
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: var(--wo-ink);
+    color: var(--wo-surface-bg);
+    font:
+      550 14px system-ui,
+      sans-serif;
+    text-decoration: none;
+  }
+  & #write-only-open button {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--wo-ink-muted);
+    border: 1px solid var(--wo-rim);
+    font:
+      500 13px system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
+  & #write-only-open button:hover {
+    color: var(--wo-ink);
+    border-color: var(--wo-panel-border);
+  }
+}
+
+@keyframes write-only-load {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Save draft button next to X's native Post button */
+.write-only-home #wo-save {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 34px;
+  padding: 0 13px;
+  margin-left: auto;
+  margin-right: 8px;
+  color: var(--wo-ink) !important;
+  font:
+    500 13px system-ui,
+    sans-serif;
+  background: transparent;
+  border: 1px solid var(--wo-panel-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.write-only-home #wo-save:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--wo-accent);
+}
+.write-only-home #wo-save svg {
+  width: 14px !important;
+  height: 14px !important;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+.write-only-home #wo-save + [data-testid="tweetButtonInline"] {
+  margin-left: 0 !important;
+}
+.write-only-home [data-write-only="form"] div:has(> #wo-save) {
+  flex-direction: row !important;
+  align-items: center !important;
+}
+@media (max-width: 650px) {
+  .write-only-home #wo-save {
+    padding: 0 9px;
+    margin-right: 4px;
+  }
+  .write-only-home #wo-save span {
+    display: none;
+  }
+}
+
+/* Companion Writing Studio status bar mounted directly below the composer */
+.write-only-home #wo-studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(
+    var(--wo-editor-max),
+    94vw,
+    calc(100vw - var(--wo-rail, 0px) - 56px)
+  );
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 9px 14px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--wo-panel-glass);
+  border: 1px solid var(--wo-rim);
+  color: var(--wo-ink-muted);
+  font:
+    400 12.5px/1.35 system-ui,
+    -apple-system,
+    sans-serif;
+  backdrop-filter: blur(12px);
+}
+.write-only-home #wo-studio-bar .wo-bar-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.write-only-home #wo-studio-bar .wo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wo-ink-muted);
+  white-space: nowrap;
+}
+.write-only-home #wo-studio-bar .wo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #78716c;
+  flex: none;
+}
+.write-only-home #wo-studio-bar .wo-dot[data-state="saved"] {
+  background: #77b28c;
+}
+.write-only-home #wo-studio-bar .wo-dot[data-state="saving"] {
+  background: var(--wo-accent);
+}
+.write-only-home #wo-studio-bar .wo-dot[data-state="unsaved"] {
+  background: var(--wo-accent);
+  opacity: 0.7;
+}
+.write-only-home #wo-studio-bar .wo-dot[data-state="error"] {
+  background: #e06c65;
+}
+.write-only-home #wo-studio-bar .wo-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.write-only-home #wo-studio-bar .wo-count[data-level="warn"] {
+  color: var(--wo-accent);
+  font-weight: 600;
+}
+.write-only-home #wo-studio-bar .wo-count[data-level="over"] {
+  color: #e06c65;
+  font-weight: 650;
+}
+.write-only-home #wo-studio-bar .wo-meter {
+  width: 48px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--wo-rim);
+  overflow: hidden;
+  flex: none;
+}
+.write-only-home #wo-studio-bar .wo-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--wo-ink-muted);
+  transition:
+    width 140ms ease,
+    background-color 140ms ease;
+}
+.write-only-home #wo-studio-bar .wo-meter-fill[data-level="warn"] {
+  background: var(--wo-accent);
+}
+.write-only-home #wo-studio-bar .wo-meter-fill[data-level="over"] {
+  background: #e06c65;
+}
+.write-only-home #wo-studio-bar .wo-sep {
+  opacity: 0.35;
+}
+.write-only-home #wo-studio-bar .wo-mini-btn {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--wo-ink-muted);
+  font:
+    500 12px system-ui,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.write-only-home #wo-studio-bar .wo-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--wo-ink);
+}
+.write-only-home #wo-studio-bar .wo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+}
+.write-only-home #wo-studio-bar .wo-icon-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 600px) {
+  .write-only-home #wo-studio-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+/* Native profile and conversation views — X owns scrolling and controls. */
+.write-only-home.wo-native {
+  overflow-x: clip !important;
+  --x-timeline-max-width: 860px !important;
+
+  & body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--wo-surface-bg) !important;
+    overflow-x: clip !important;
+  }
+
+  & main {
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    padding: 16px 28px 64px calc(var(--wo-rail, 0px) + 28px) !important;
+    box-sizing: border-box !important;
+    color: var(--wo-ink);
+  }
+
+  /* Override new Tailwind X timeline max-width variable & wrapper clamp cleanly */
+  & main [class*="max-w-[var(--x-timeline-"] {
+    --x-timeline-max-width: 860px !important;
+    max-width: min(860px, 100%) !important;
+    width: 100% !important;
+  }
+  & main ul {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  & main::after {
+    background:
+      linear-gradient(165deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.98)),
+      var(--write-only-scene) center 74% / cover #000000;
+  }
+  &.wo-theme-light main::after {
+    background:
+      linear-gradient(
+        165deg,
+        rgba(247, 244, 238, 0.95),
+        rgba(243, 239, 231, 0.98)
+      ),
+      var(--write-only-scene) center 74% / cover #f7f4ee;
+  }
+
+  /* Comfortably wide centered reading/profile column — neutralizes X's narrow 600px clamp */
+  & [data-write-only="layout"],
+  & [data-testid="primaryColumn"],
+  & main > div {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: min(860px, calc(100vw - var(--wo-rail, 0px) - 56px)) !important;
+    margin-inline: auto !important;
+    border: 0 !important;
+    background: transparent !important;
+    flex: none !important;
+  }
+
+  /* Keep profile header & cover image crisp and balanced (no tall dead gap) */
+  & [data-testid="primaryColumn"] [data-testid="UserName"] {
+    margin-top: 8px !important;
+  }
+  & [data-testid="primaryColumn"] nav[role="navigation"],
+  & [data-testid="primaryColumn"] [role="tablist"] {
+    width: 100% !important;
+    border-bottom: 1px solid var(--wo-rim) !important;
+    margin-top: 6px !important;
+  }
+
+  &
+    [data-testid="primaryColumn"]
+    :is(article, [data-testid="cellInnerDiv"], section, nav),
+  &
+    [data-testid="primaryColumn"]
+    div:is(
+      [style*="background-color: rgb(0, 0, 0)"],
+      [style*="background-color: rgb(255, 255, 255)"],
+      [style*="background-color: rgb(21, 32, 43)"]
+    ):not([role="button"]) {
+    background-color: transparent !important;
+  }
+  &
+    [data-testid="primaryColumn"]
+    :is(article, [data-testid="cellInnerDiv"], nav) {
+    border-color: var(--wo-rim) !important;
+  }
+  & [data-testid="primaryColumn"] article {
+    color: var(--wo-ink);
+    padding-inline: 20px !important;
+  }
+  & article [data-testid="tweetText"] {
+    color: var(--wo-ink) !important;
+    max-width: 68ch;
+  }
+  &
+    article
+    :is(
+      [data-testid="User-Name"],
+      [data-testid="User-Name"] span,
+      time,
+      [role="group"] button,
+      [role="group"] button div
+    ) {
+    color: var(--wo-ink-muted) !important;
+  }
+  &
+    [data-testid="primaryColumn"]
+    :is([role="heading"], h2, [role="tab"] span, [contenteditable="true"]) {
+    color: var(--wo-ink) !important;
+  }
+  & [data-testid="app-bar-back"] svg {
+    color: var(--wo-ink) !important;
+  }
+  & [data-testid="primaryColumn"] [data-testid="tweetTextarea_0"] {
+    caret-color: var(--wo-accent);
+  }
+  & [data-testid="primaryColumn"] [data-testid="UserName"] span {
+    color: var(--wo-ink) !important;
+  }
+  & [data-testid="primaryColumn"] [data-testid="UserDescription"] {
+    color: var(--wo-ink-muted) !important;
+  }
+
+  /* Hide excluded posts, empty wrapper cells, and Who to follow / recommendation modules cleanly */
+  &.wo-profile [data-wo-excluded],
+  &.wo-profile [data-wo-excluded-cell],
+  & [data-wo-rec] {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  /* Also make sure X's internal max-width doesn't collapse posts inside primaryColumn */
+  & [data-testid="cellInnerDiv"] > div,
+  & section[role="region"] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  @media (max-width: 1059px) {
+    & main {
+      padding: 64px 12px 72px !important;
+    }
+    & [data-write-only="layout"],
+    & [data-testid="primaryColumn"],
+    & main > div {
+      max-width: 100% !important;
+    }
+    & [data-testid="primaryColumn"] article {
+      padding-inline: 10px !important;
+    }
+  }
+  @media (min-width: 1060px) {
+    &:not(.wo-expanded) main {
+      padding-inline: 60px !important;
+    }
+  }
+}
+
+/* Shield first paint and route gaps without flickering when focus mode is OFF. */
+html.wo-loading::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.78)),
+    var(--wo-wallpaper, none) center 74% / cover #000000;
+  pointer-events: none;
+}
+html.wo-theme-light.wo-loading::after {
+  background:
+    linear-gradient(rgba(247, 244, 238, 0.75), rgba(247, 244, 238, 0.82)),
+    var(--wo-wallpaper, none) center 74% / cover #f7f4ee;
+}
+html.wo-loading {
+  background-color: var(--wo-surface-bg) !important;
+}
+
+html.wo-thread-loading::after {
+  background:
+    linear-gradient(165deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.98)),
+    var(--wo-wallpaper, none) center 74% / cover #000000;
+  pointer-events: auto;
+}
+html.wo-thread-loading::before {
+  content: "Opening conversation…";
+  position: fixed;
+  z-index: 2147483647;
+  inset: 76px 0 auto var(--wo-rail, 0px);
+  margin: auto;
+  width: min(758px, calc(100% - var(--wo-rail, 0px) - 48px));
+  height: 240px;
+  color: var(--wo-ink);
+  font:
+    500 17px/24px system-ui,
+    sans-serif;
+  --line: linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.09));
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.12) 19px, transparent 20px) 0
+      57px / 40px 40px,
+    var(--line) 56px 62px / 124px 12px,
+    var(--line) 56px 84px / 82px 8px,
+    var(--line) 0 123px / 92% 13px,
+    var(--line) 0 148px / 62% 13px,
+    var(--line) 0 205px / 100% 1px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Native reply surface styling */
+.write-only-home.wo-native [data-testid="primaryColumn"] {
+  & [data-wo-surface],
+  &
+    :is(
+      [data-testid="toolBar"],
+      [data-testid="tweetTextarea_0"],
+      [data-testid="TopNavBar"],
+      .DraftEditor-root
+    ),
+  & [data-testid="toolBar"] div:not([role="button"]),
+  & div:has(> [data-testid="app-bar-back"]) > div {
+    background-color: transparent !important;
+    border-color: var(--wo-rim) !important;
+  }
+  & :is([data-testid="tweetTextarea_0"], [contenteditable="true"]) {
+    color: var(--wo-ink) !important;
+  }
+  & .public-DraftEditorPlaceholder-root {
+    color: var(--wo-ink-muted) !important;
+  }
+}
+
+.write-only-home.wo-native [data-testid="primaryColumn"] {
+  & [data-wo-reply-wrap],
+  & [data-wo-reply-wrap]::before,
+  & [data-wo-reply-wrap]::after,
+  &
+    [data-wo-reply-wrap]
+    > div:not([data-wo-reply], [role], [data-testid], [data-wo-reply-wrap]),
+  &
+    [data-wo-reply-wrap]
+    > div:not([data-wo-reply], [data-wo-reply-wrap])
+    div:empty:not([role], [style*="background-image"]) {
+    background: transparent !important;
+    border-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  & [data-wo-reply-wrap] {
+    border-width: 0 !important;
+  }
+  & [data-wo-reply] {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--wo-rim) !important;
+    border-radius: 20px !important;
+    box-shadow: none !important;
+    padding: 6px 9px 6px 16px !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    outline: none !important;
+  }
+  & [data-wo-reply]:focus-within {
+    border-color: var(--wo-panel-border-focus) !important;
+  }
+  &
+    [data-wo-reply]
+    :is(
+      [data-wo-surface],
+      [data-testid="tweetTextarea_0"],
+      .DraftEditor-root,
+      [contenteditable="true"]
+    ),
+  & [data-wo-reply] > div:not([role="button"], [data-testid="attachments"]),
+  & [data-wo-reply] div:empty:not([role], [style*="background-image"]),
+  & [data-wo-reply] + div:empty,
+  & [data-wo-surface] > div:empty:not([role], [style*="background-image"]) {
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border-color: transparent !important;
+  }
+  &
+    [data-wo-reply]
+    :is(
+      .public-DraftEditorPlaceholder-root,
+      .public-DraftEditorPlaceholder-inner,
+      .DraftEditor-root,
+      [data-testid="tweetTextarea_0"]
+    ) {
+    font: 400 16px/24px var(--wo-font-family) !important;
+  }
+  & [data-wo-reply] [data-testid="tweetButtonInline"] {
+    background: var(--wo-ink) !important;
+    color: var(--wo-surface-bg) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    min-height: 32px !important;
+    padding-inline: 17px !important;
+  }
+  & [data-wo-reply] [data-testid="tweetButtonInline"] :is(div, span) {
+    color: inherit !important;
+  }
+  &
+    [data-wo-reply]
+    [data-testid="tweetButtonInline"]:is(:disabled, [aria-disabled="true"]) {
+    background: var(--wo-rim) !important;
+    color: var(--wo-ink-muted) !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Framed artwork workspace rim on wide viewports */
+@media (min-width: 1060px) {
+  .write-only-home {
+    & main::after,
+    &.wo-loading::after {
+      inset: 8px 8px 8px max(8px, var(--wo-rail, 0px));
+      border-radius: 16px;
+    }
+    &:not(.wo-thread-loading)::before {
+      content: "";
+      position: fixed;
+      inset: 8px 8px 8px max(8px, var(--wo-rail, 0px));
+      border-radius: 16px;
+      box-shadow:
+        0 0 0 24px var(--wo-surface-bg),
+        inset 0 0 0 1px var(--wo-rim);
+      pointer-events: none;
+      z-index: 4;
+    }
+    &.wo-native main {
+      padding-block: 8px !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.wo-resizing) main::after,
+      &:not(.wo-resizing)::before {
+        transition: left 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+    }
+  }
+}
+
+/* Mobile & narrow-window polish (<= 650px) */
+@media (max-width: 650px) {
+  .write-only-home:not(.wo-native) main {
+    padding: 68px 12px 64px !important;
+    justify-content: center !important;
+  }
+  .write-only-home:not(.wo-native) main::before {
+    font-size: clamp(20px, 5.5vw, 24px) !important;
+    margin: 0 auto 16px !important;
+    max-width: 96vw !important;
+  }
+  .write-only-home [data-write-only="form"] {
+    width: min(100%, 96vw) !important;
+    padding: 12px 12px 8px !important;
+    border-radius: 16px !important;
+  }
+  .write-only-home #wo-studio-bar {
+    width: min(100%, 96vw) !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 9px 12px !important;
+    border-radius: 12px !important;
+  }
+  .write-only-home #wo-studio-bar .wo-bar-group {
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .write-only-home #wo-studio-bar .wo-sep {
+    display: none !important;
+  }
+  .write-only-home #wo-studio-bar .wo-meter {
+    width: 36px !important;
+  }
+  .write-only-home #wo-studio-bar .wo-mini-btn {
+    padding: 4px 7px !important;
+    font-size: 11.5px !important;
+  }
+  .write-only-home #wo-studio-bar .wo-count {
+    font-size: 11.5px !important;
+  }
+  .write-only-home.wo-native main {
+    padding: 60px 8px 72px !important;
+  }
+}
+
+/* Read & Explore Mode enhancements */
+.write-only-home.wo-native article [data-testid="tweetText"] {
+  font-family: var(--wo-font-family) !important;
+  font-size: var(--wo-reader-size, 18px) !important;
+  line-height: var(--wo-reader-lh, 1.7) !important;
+  letter-spacing: -0.005em;
+}
+.write-only-home.wo-profile-reader [data-testid="primaryColumn"] article {
+  padding-block: 16px !important;
+}
+.write-only-home.wo-hide-metrics [role="group"] :is([data-testid="app-text-transition-container"], span:not(:empty)) {
+  visibility: hidden !important;
+}
+.write-only-home.wo-hide-recs [data-testid="sidebarColumn"],
+.write-only-home.wo-hide-recs aside[aria-label*="Who to follow" i] {
+  display: none !important;
+}
+
+/* Floating Thread Reader & Save pill on post/thread pages */
+#wo-read-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483640;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+}
+#wo-read-fab button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: 500 12.5px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+#wo-read-fab button:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+html.wo-theme-light #wo-read-fab {
+  background: rgba(252, 250, 245, 0.95);
+  border-color: rgba(30, 27, 24, 0.18);
+}
+html.wo-theme-light #wo-read-fab button {
+  color: #1e1b18;
+}
+@media (max-width: 650px) {
+  #wo-read-fab { right: 12px; bottom: 14px; }
+  #wo-read-fab button { padding: 6px 10px; font-size: 12px; }
+}
