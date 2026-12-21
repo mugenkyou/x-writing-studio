@@ -1,5 +1,6 @@
 import { GITHUB, ISSUES, RELEASES, STORE_URL } from "@/lib/links";
 import { DownloadButton } from "./DownloadButton";
+import { StarButton } from "./StarButton";
 
 const COLUMNS: [string, [string, string][]][] = [
   ["Product", [["Overview", "/"], ["Features", "/#product"], ["Interface", "/#interface"], ["Download", "/download"]]],
@@ -19,7 +20,10 @@ export function Footer() {
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-8 border-b border-line py-20 md:py-28">
           <h2 className="display max-w-[11ch] text-5xl md:text-7xl">Finish the thought.</h2>
-          <DownloadButton />
+          <div className="flex flex-wrap gap-3">
+            <DownloadButton />
+            <StarButton />
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-10 py-16 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">

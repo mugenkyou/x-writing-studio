@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { GITHUB } from "@/lib/links";
 import { DownloadButton } from "./DownloadButton";
+import { StarButton } from "./StarButton";
 
 const NAV = [
   ["Product", "/#product"],
@@ -24,7 +25,10 @@ export function Header() {
             <a key={href} href={href} className="underline-sweep hover:text-ink">{label}</a>
           ))}
         </nav>
-        <div className="hidden md:block"><DownloadButton /></div>
+        <div className="hidden gap-3 md:flex">
+          <StarButton className="max-lg:hidden!" />
+          <DownloadButton />
+        </div>
         <details ref={menu} className="md:hidden" onKeyDown={(e) => e.key === "Escape" && close()}>
           <summary className="btn btn-line list-none [&::-webkit-details-marker]:hidden">Menu</summary>
           <nav
@@ -36,6 +40,7 @@ export function Header() {
               <a key={href} href={href} className="border-b border-line py-3 text-lg">{label}</a>
             ))}
             <DownloadButton className="mt-3" />
+            <StarButton className="mt-2" />
           </nav>
         </details>
       </div>
