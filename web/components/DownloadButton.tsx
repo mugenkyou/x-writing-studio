@@ -11,13 +11,13 @@ function ChromeIcon() {
   );
 }
 
-export function DownloadButton({ tone = "solid", className = "" }: { tone?: "solid" | "light"; className?: string }) {
+export function DownloadButton({ className = "" }: { className?: string }) {
   return (
     <Magnetic className={className}>
       <a
-        className={`btn btn-${tone} w-full`}
+        className="btn btn-solid w-full"
         href={STORE_URL || ZIP}
-        {...(STORE_URL ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(STORE_URL ? { target: "_blank", rel: "noopener noreferrer" } : { download: true })}
       >
         <ChromeIcon />
         {STORE_URL ? "Add to Chrome" : "Download for Chrome"}

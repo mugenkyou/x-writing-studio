@@ -1,27 +1,22 @@
 import { DownloadButton } from "./DownloadButton";
-import { AppPreview } from "./AppPreview";
 
 export function Hero() {
   return (
-    <section id="top" className="wrap pt-16 md:pt-24">
-      <div className="grid items-end gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
-        <h1 className="display text-[clamp(56px,10vw,128px)]">
-          Write on X.
-          <br />
-          <em className="text-ember">Skip</em> the scroll.
-        </h1>
-        <div className="max-w-md lg:pb-3">
-          <p className="text-lg leading-relaxed text-muted">
-            The real X composer on a quiet desk, with drafts and threads that stay on your computer.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <DownloadButton />
-            <a href="#showcase" className="btn btn-line">Try it here first</a>
-          </div>
-          <p className="kicker mt-6 text-muted">Free · No account · No tracking</p>
-        </div>
+    <section id="top" className="wrap pt-20 text-center md:pt-28">
+      <h1 className="display mx-auto max-w-[14ch] text-[clamp(52px,9vw,112px)]">Write on X. Skip the scroll.</h1>
+      <p className="mx-auto mt-6 max-w-md text-lg text-muted">The real composer on a black, quiet desk. No timeline, no trends.</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <DownloadButton />
+        <a href="#interface" className="btn btn-line">Try the interface</a>
       </div>
-      <AppPreview />
+      <p className="kicker mt-5 text-muted">Free · No account · No tracking</p>
+      <img
+        src="/product.webp"
+        width={2400}
+        height={1204}
+        alt="The extension on x.com: a black sidebar with drafts and posts, X's composer over an illustrated rainy street."
+        className="mt-14 h-auto w-full border border-line md:mt-20"
+      />
     </section>
   );
 }

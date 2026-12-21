@@ -16,7 +16,7 @@ export function Privacy() {
         <div>
           <h2 className="display text-5xl md:text-7xl">Your drafts stay in the box.</h2>
           {/* the block draws at a fixed 360×240; scaling keeps its pointer maths correct */}
-          <div className="paper-blocks mt-10 h-[180px] w-[270px] sm:h-[240px] sm:w-[360px]">
+          <div className="mono-blocks mt-10 h-[180px] w-[270px] sm:h-[240px] sm:w-[360px]">
             <div className="origin-top-left scale-75 sm:scale-100">
               <AsciiWake />
             </div>
@@ -24,7 +24,7 @@ export function Privacy() {
           <p className="mt-2 text-[13px] text-muted">Drag across the box. Press it.</p>
         </div>
         <div>
-          <dl className="border-t border-ink">
+          <dl className="border-t border-line">
             {FACTS.map(([term, detail]) => (
               <div key={term} className="grid gap-1 border-b border-line py-6 sm:grid-cols-[9rem_1fr]">
                 <dt className="kicker pt-1.5">{term}</dt>

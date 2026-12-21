@@ -1,20 +1,21 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { MotionConfig } from "@/components/MotionConfig";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--f-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--f-serif" });
 
 export const metadata: Metadata = {
   title: "Write Only for X: write on X, skip the scroll",
-  description: "A distraction-free writing desk on top of X. Real composer, local drafts and threads, no account, no tracking.",
+  description: "A black, quiet writing desk on top of X. Real composer, local drafts and threads, no account, no tracking.",
 };
+
+export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <MotionConfig>{children}</MotionConfig>
       </body>
