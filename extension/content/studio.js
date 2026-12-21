@@ -42,8 +42,8 @@ function getAllThreadDrafts() {
 
 function getAllPosts() {
   return Object.values(items)
-    .filter(row => row && row.type === "threads" && row.original)
-    .sort((a, b) => (b.date || 0) - (a.date || 0));
+    .filter(row => WO.isVerifiedMyPost(row, account))
+    .sort(WO.comparePostsNewestFirst);
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -643,81 +643,278 @@ function renderThreadStudio(body) {
 }
 
 // ---------- DASHBOARD ----------
+function safeInt(n) {
+  return typeof n === "number" && Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+}
+
+function isValidTs(ts) {
+  return typeof ts === "number" && Number.isFinite(ts) && ts > 0;
+}
+
+function draftPreviewSnippet(draft) {
+  const raw = typeof draft?.text === "string" ? draft.text.replace(/\r\n/g, "\n") : "";
+  const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return "Empty draft";
+  const titleNorm = (draft?.title || "").trim().toLowerCase();
+  const bodyLine = lines.length > 1 && lines[0].toLowerCase() === titleNorm ? lines[1] : lines[0];
+  if (bodyLine.toLowerCase() === titleNorm && lines.length === 1) {
+    return lines[0].length > 110 ? lines[0].slice(0, 107).trimEnd() + "…" : "";
+  }
+  return bodyLine.length > 110 ? bodyLine.slice(0, 107).trimEnd() + "…" : bodyLine;
+}
+
+function formatRangeLabel(buckets) {
+  if (!Array.isArray(buckets) || !buckets.length) return "Last 14 days";
+  const first = buckets[0]?.ts;
+  const last = buckets[buckets.length - 1]?.ts;
+  if (!isValidTs(first) || !isValidTs(last)) return "Last 14 days";
+  const f = new Date(first).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const l = new Date(last).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return `${f} – ${l}`;
+}
+
 function renderDashboard(body) {
+  const nowMs = Date.now();
   const drafts = getAllDrafts();
   const threads = getAllThreadDrafts();
   const posts = getAllPosts();
-  const weekStart = WO.startOfWeekTs();
-  const draftsThisWeek = drafts.filter(d => d.createdAt >= weekStart).length;
-  const publishedCount = posts.filter(p => WO.postSource(p) === "published").length;
-  const observedCount = posts.filter(p => WO.postSource(p) === "observed").length;
-  const archivedCount = posts.filter(p => WO.postSource(p) === "archived").length;
 
-  const grid = el("div", { class: "stats-grid" }, [
-    statCard(drafts.length, "Saved drafts"),
-    statCard(draftsThisWeek, "Drafts created this week"),
-    statCard(threads.length, "Thread drafts"),
-    statCard(publishedCount, "Confirmed published"),
-    statCard(observedCount, "Observed on profile"),
-    statCard(archivedCount, "Imported from archive")
+  const weekStart = WO.startOfWeekTs(nowMs);
+  const draftsThisWeek = drafts.filter(d => isValidTs(d.createdAt) && d.createdAt >= weekStart && d.createdAt <= nowMs + 60000).length;
+  const totalDraftWords = drafts.reduce((sum, d) => sum + safeInt(WO.countWords(d.text)), 0);
+  const totalThreadBlocks = threads.reduce((sum, t) => sum + safeInt(t.posts?.length), 0);
+
+  const publishedPosts = posts.filter(p => WO.postSource(p) === "published");
+  const observedPosts = posts.filter(p => WO.postSource(p) === "observed");
+  const archivedPosts = posts.filter(p => WO.postSource(p) === "archived");
+
+  const draftBuckets = WO.computeActivityBuckets([...drafts, ...threads], 14, nowMs);
+  const datedPublished = publishedPosts.filter(p => isValidTs(p.date));
+  const pubBuckets = WO.computeActivityBuckets(datedPublished, 14, nowMs);
+
+  const days = draftBuckets.map((b, i) => ({
+    ts: b.ts,
+    label: b.label,
+    drafts: safeInt(b.count),
+    published: safeInt(pubBuckets[i]?.count),
+    total: safeInt(b.count) + safeInt(pubBuckets[i]?.count)
+  }));
+  const totalDraftActivity = days.reduce((s, d) => s + d.drafts, 0);
+  const totalPubActivity = days.reduce((s, d) => s + d.published, 0);
+  const hasAnyActivity = totalDraftActivity + totalPubActivity > 0;
+  const maxDayTotal = Math.max(1, ...days.map(d => d.total));
+
+  // Header / Introduction
+  const subtitle = account
+    ? `Local overview of your writing activity for @${account}.`
+    : "Local overview of your writing activity.";
+  const header = el("div", { class: "dash-head" }, [
+    el("div", { class: "dash-head-text" }, [
+      el("h3", { class: "dash-title", text: "Writing Dashboard" }),
+      el("p", { class: "dash-sub", text: subtitle })
+    ]),
+    el("div", { class: "dash-head-meta" }, [
+      el("span", { class: "dash-range", text: formatRangeLabel(days) }),
+      el("button", {
+        type: "button",
+        class: "btn dash-refresh",
+        "aria-label": "Refresh dashboard",
+        text: "Refresh",
+        on: { click: () => renderStudio() }
+      })
+    ])
   ]);
 
-  const buckets = WO.computeActivityBuckets([...drafts, ...threads], 14);
-  const maxVal = Math.max(1, ...buckets.map(b => b.count));
-  const chart = el("div", { class: "activity-chart", role: "img", "aria-label": "Local draft activity over the last 14 days" });
-  for (const b of buckets) {
-    const pct = b.count ? Math.max(14, Math.round((b.count / maxVal) * 100)) : 0;
-    chart.append(el("div", { class: "activity-bar", title: `${b.label}: ${b.count} updated` }, [
-      el("div", { class: "fill" + (b.count ? "" : " zero"), style: `height:${pct || 4}%` })
-    ]));
-  }
+  // Tier 1: Primary writing statistics
+  const primaryGrid = el("div", { class: "dash-primary-grid" }, [
+    statCard(
+      drafts.length,
+      "Saved drafts",
+      totalDraftWords > 0 ? `${totalDraftWords.toLocaleString()} words total` : "No words saved yet",
+      true
+    ),
+    statCard(
+      draftsThisWeek,
+      "Created this week",
+      "Since Monday (local time)",
+      true
+    ),
+    statCard(
+      threads.length,
+      "Thread drafts",
+      threads.length > 0 ? `${totalThreadBlocks} post block${totalThreadBlocks === 1 ? "" : "s"}` : "No threads yet",
+      true
+    )
+  ]);
 
-  const todayStart = WO.startOfDayTs();
+  // Tier 2: Verified post history strip (distinct from drafting)
+  const secondaryStrip = el("div", { class: "dash-secondary-strip" }, [
+    miniStat(publishedPosts.length, "Confirmed published", "Published via Home composer"),
+    miniStat(observedPosts.length, "Observed on profile", "Verified on your Posts tab"),
+    miniStat(archivedPosts.length, "Imported from archive", "From your X archive")
+  ]);
+
+  // Optional daily goal (never append null directly to DOM!)
+  const todayStart = WO.startOfDayTs(nowMs);
   const todayWords = drafts
-    .filter(d => d.updatedAt >= todayStart)
-    .reduce((sum, d) => sum + WO.countWords(d.text), 0);
+    .filter(d => isValidTs(d.updatedAt) && d.updatedAt >= todayStart)
+    .reduce((sum, d) => sum + safeInt(WO.countWords(d.text)), 0);
+  const goalGoal = safeInt(preferences?.dailyGoal);
+  const goalBlock = goalGoal > 0
+    ? el("div", { class: "dash-goal" }, [
+        el("div", { class: "dash-goal-head" }, [
+          el("span", { text: "Daily draft goal" }),
+          el("span", { class: "dash-goal-nums", text: `${todayWords.toLocaleString()} / ${goalGoal.toLocaleString()} words` })
+        ]),
+        el("div", { class: "progress-track", style: "margin:6px 0 0" }, [
+          el("div", { class: "progress-fill", style: `width:${Math.min(100, Math.round((todayWords / goalGoal) * 100))}%` })
+        ])
+      ])
+    : null;
 
+  // 14-day Writing Activity Chart
+  const defaultReadout = hasAnyActivity
+    ? `${totalDraftActivity} draft/thread update${totalDraftActivity === 1 ? "" : "s"} · ${totalPubActivity} confirmed published`
+    : "No local activity recorded in the last 14 days.";
+  const readoutEl = el("div", { class: "dash-chart-readout", "aria-live": "polite", text: defaultReadout });
+
+  const barsWrap = el("div", { class: "dash-bars", role: "group", "aria-label": "14-day local writing and publishing activity" });
+  const resetReadout = () => { readoutEl.textContent = defaultReadout; };
+
+  days.forEach((d, idx) => {
+    const isToday = idx === days.length - 1;
+    const summaryText = d.total > 0
+      ? `${d.label}${isToday ? " (Today)" : ""} — ${d.drafts} draft/thread update${d.drafts === 1 ? "" : "s"}, ${d.published} confirmed published`
+      : `${d.label}${isToday ? " (Today)" : ""} — no activity`;
+    const draftPct = d.drafts > 0 ? Math.max(8, Math.round((d.drafts / maxDayTotal) * 100)) : 0;
+    const pubPct = d.published > 0 ? Math.max(8, Math.round((d.published / maxDayTotal) * 100)) : 0;
+
+    const stack = el("div", { class: "dash-bar-stack" });
+    if (d.published > 0) stack.append(el("span", { class: "dash-seg pub", style: `height:${pubPct}%` }));
+    if (d.drafts > 0) stack.append(el("span", { class: "dash-seg draft", style: `height:${draftPct}%` }));
+    if (d.total === 0) stack.append(el("span", { class: "dash-seg zero" }));
+
+    const col = el("button", {
+      type: "button",
+      class: "dash-bar-col" + (isToday ? " today" : ""),
+      title: summaryText,
+      "aria-label": summaryText,
+      on: {
+        mouseenter: () => { readoutEl.textContent = summaryText; },
+        focus: () => { readoutEl.textContent = summaryText; },
+        mouseleave: resetReadout,
+        blur: resetReadout
+      }
+    }, [stack]);
+    barsWrap.append(col);
+  });
+
+  const axisRow = el("div", { class: "dash-chart-axis" }, [
+    el("span", { text: days[0]?.label || "" }),
+    el("span", { text: days[Math.floor(days.length / 2)]?.label || "" }),
+    el("span", { text: "Today" })
+  ]);
+
+  const chartCard = el("section", { class: "dash-chart-card", "aria-label": "Writing activity" }, [
+    el("div", { class: "dash-chart-top" }, [
+      el("h4", { class: "dash-section-title", text: "14-day activity" }),
+      el("div", { class: "dash-legend" }, [
+        el("span", { class: "dash-legend-item" }, [el("span", { class: "dash-dot draft" }), document.createTextNode("Draft & thread updates")]),
+        el("span", { class: "dash-legend-item" }, [el("span", { class: "dash-dot pub" }), document.createTextNode("Confirmed published")])
+      ])
+    ]),
+    readoutEl,
+    barsWrap,
+    axisRow,
+    el("p", {
+      class: "dash-note",
+      text: "Only local timestamps are counted. Draft updates reflect each draft’s last edit (no multi-day edit log is stored). Observed profile posts are excluded from published bars because X does not prove they were sent through this extension."
+    })
+  ]);
+
+  // Recently edited drafts
   const recent = drafts.slice(0, 5);
-  const recentWrap = el("div", { class: "editor-col" });
+  const recentWrap = el("div", { class: "dash-recent-list" });
   if (!recent.length) {
-    recentWrap.append(el("p", { class: "muted", text: "No drafts yet." }));
+    recentWrap.append(
+      el("div", { class: "dash-empty" }, [
+        el("p", { class: "muted", text: "No saved drafts yet. Drafts you save locally will appear here." }),
+        el("button", {
+          type: "button",
+          class: "btn",
+          text: "Create a draft",
+          on: { click: () => openStudio("drafts") }
+        })
+      ])
+    );
   } else {
     for (const d of recent) {
-      recentWrap.append(el("button", {
-        type: "button", class: "list-item",
-        on: { click: () => openStudio("drafts", d.id) }
-      }, [
-        el("span", { class: "title ellipsis", text: d.title }),
-        el("span", { class: "meta" }, [
-          el("span", { text: WO.formatRelativeTime(d.updatedAt) }),
-          el("span", { text: `${WO.countWords(d.text)} words` })
-        ])
+      const words = safeInt(WO.countWords(d.text));
+      const updatedValid = isValidTs(d.updatedAt);
+      const timeLabel = updatedValid ? (WO.formatRelativeTime(d.updatedAt, nowMs) || WO.formatShortDate(d.updatedAt)) : "Date unavailable";
+      const timeTitle = updatedValid ? WO.formatShortDate(d.updatedAt) : "";
+      const preview = draftPreviewSnippet(d);
+
+      const contentChildren = [
+        el("span", { class: "dash-recent-title ellipsis", text: d.title || "Untitled draft" })
+      ];
+      if (preview) {
+        contentChildren.push(el("span", { class: "dash-recent-preview ellipsis", text: preview }));
+      }
+      contentChildren.push(el("span", { class: "dash-recent-meta" }, [
+        el("span", { text: timeLabel, title: timeTitle || undefined }),
+        el("span", { class: "dash-sep", text: "·" }),
+        el("span", { text: `${words} word${words === 1 ? "" : "s"}` })
       ]));
+
+      recentWrap.append(
+        el("button", {
+          type: "button",
+          class: "dash-recent-row",
+          on: { click: () => openStudio("drafts", d.id) }
+        }, [
+          el("div", { class: "dash-recent-main" }, contentChildren),
+          el("span", { class: "dash-recent-open", text: "Open →" })
+        ])
+      );
     }
   }
 
-  body.append(
-    grid,
-    preferences.dailyGoal > 0
-      ? el("div", { class: "pref-row", style: "margin-bottom:14px" }, [
-          el("label", { text: `Daily writing goal (drafts updated today): ${todayWords} / ${preferences.dailyGoal} words` }),
-          el("div", { class: "progress-track" }, [
-            el("div", { class: "progress-fill", style: `width:${Math.min(100, Math.round((todayWords / preferences.dailyGoal) * 100))}%` })
-          ])
-        ])
-      : null,
-    el("h3", { text: "Last 14 days — local draft & thread updates", style: "margin:8px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)" }),
-    chart,
-    el("p", { class: "soft", style: "margin:8px 0 14px", text: "Only local activity is counted. Published counts only include posts where X displayed a confirmation link or matching post after publishing from Home." }),
-    el("h3", { text: "Recently edited drafts", style: "margin:8px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)" }),
+  const recentSection = el("section", { class: "dash-recent", "aria-label": "Recently edited drafts" }, [
+    el("div", { class: "dash-recent-head" }, [
+      el("h4", { class: "dash-section-title", text: "Recently edited drafts" }),
+      drafts.length > 5
+        ? el("button", {
+            type: "button",
+            class: "dash-link-btn",
+            text: `View all ${drafts.length}`,
+            on: { click: () => openStudio("drafts") }
+          })
+        : null
+    ]),
     recentWrap
-  );
+  ]);
+
+  const sections = [header, primaryGrid, secondaryStrip];
+  if (goalBlock) sections.push(goalBlock);
+  sections.push(chartCard, recentSection);
+  body.append(...sections);
 }
 
-function statCard(num, label) {
-  return el("div", { class: "stat-card" }, [
-    el("div", { class: "num", text: String(num) }),
+function statCard(num, label, sub = "", primary = false) {
+  const kids = [
+    el("div", { class: "num", text: String(safeInt(num)) }),
     el("div", { class: "lbl", text: label })
+  ];
+  if (sub) kids.push(el("div", { class: "sub", text: sub }));
+  return el("div", { class: primary ? "stat-card primary" : "stat-card" }, kids);
+}
+
+function miniStat(num, label, hint = "") {
+  return el("div", { class: "dash-mini-stat", title: hint || undefined }, [
+    el("div", { class: "mini-num", text: String(safeInt(num)) }),
+    el("div", { class: "mini-lbl", text: label }),
+    hint ? el("div", { class: "mini-hint", text: hint }) : null
   ]);
 }
 

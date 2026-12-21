@@ -1,27 +1,94 @@
+const RESERVED_HANDLES = new Set([
+  "i", "home", "explore", "search", "settings", "compose",
+  "notifications", "messages", "bookmarks", "lists", "about",
+  "help", "tos", "privacy", "login", "logout", "signup"
+]);
+const STATUS_LINK_RE = /^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)(?:\/(?:photo|video)\/\d+)?\/?$/;
+
+// Detect repost/retweet markers outside the post body and quoted cards.
+function isRepost(post) {
+  if (!post) return false;
+  const social = post.querySelector('[data-testid="socialContext"]');
+  if (social && !social.closest?.('div[role="link"]') &&
+      /\b(reposted|retweeted)\b/i.test(social.textContent || "")) {
+    return true;
+  }
+  const nodes = post.querySelectorAll("div, span");
+  for (const node of nodes) {
+    if (node.closest?.('[data-testid="tweetText"], div[role="link"], button, [role="group"], time')) continue;
+    if (node.children.length > 2) continue;
+    const txt = (node.textContent || "").trim();
+    if (!txt || txt.length > 80) continue;
+    if (/^(you reposted|you retweeted|.{1,50}\s+(reposted|retweeted))$/i.test(txt)) return true;
+  }
+  return false;
+}
+
 // Read the outer post's byline. Supports both classic data-testid X and new Tailwind X.
+// Never reads embedded quoted cards or promoted/recommendation modules.
 function readArticle(post) {
   if (!post) return null;
+  if (post.closest?.('div[role="link"], [data-testid="placementTracking"], [data-wo-rec]')) return null;
   if (post.querySelector('[data-testid="placementTracking"]')) return null;
   const userNameEl = post.querySelector('[data-testid="User-Name"]');
-  const times = post.querySelectorAll("time");
-  let time = userNameEl?.querySelector("time") || null;
+  const outerUserName = userNameEl && !userNameEl.closest?.('div[role="link"]') ? userNameEl : null;
+
+  const isOuterLink = (link) => {
+    if (!link) return false;
+    if (link.closest?.('div[role="link"], [data-testid="tweetText"], button, [role="group"], [data-wo-rec]')) return false;
+    const ownerArticle = link.closest?.("article");
+    if (ownerArticle && ownerArticle !== post) return false;
+    if (link.origin && typeof location !== "undefined" && location.origin && link.origin !== location.origin) return false;
+    return true;
+  };
+
+  let time = outerUserName?.querySelector("time") || null;
   if (!time) {
-    for (const t of times) {
+    for (const t of post.querySelectorAll("time")) {
       if (!t.closest?.('div[role="link"]')) { time = t; break; }
     }
   }
-  const timeLink =
-    time?.closest?.("a[href*='/status/']") ||
-    post.querySelector("a[href*='/status/']") ||
-    post.closest?.("li")?.querySelector("a[href*='/status/']");
+
+  let timeLink = null;
+  const fromTime = time?.closest?.("a[href*='/status/']");
+  if (fromTime && isOuterLink(fromTime)) timeLink = fromTime;
+
+  if (!timeLink) {
+    for (const candidate of post.querySelectorAll("a[href*='/status/']")) {
+      if (!isOuterLink(candidate)) continue;
+      const p = candidate.pathname || candidate.getAttribute?.("href") || "";
+      if (STATUS_LINK_RE.test(p)) { timeLink = candidate; break; }
+    }
+  }
+
+  if (!timeLink) {
+    const li = post.closest?.("li");
+    // Only trust a parent <li> link if that <li> contains exactly this one article.
+    if (li && li.querySelectorAll("article").length === 1) {
+      for (const candidate of li.querySelectorAll("a[href*='/status/']")) {
+        if (!isOuterLink(candidate)) continue;
+        const p = candidate.pathname || candidate.getAttribute?.("href") || "";
+        if (STATUS_LINK_RE.test(p)) { timeLink = candidate; break; }
+      }
+    }
+  }
+
   const rawPath = timeLink?.pathname || timeLink?.getAttribute?.("href") || "";
-  const match = rawPath.match(/^\/(\w+)\/status\/(\d+)/);
+  const match = rawPath.match(STATUS_LINK_RE);
   if (!match) return null;
   const author = match[1].toLowerCase();
-  if (userNameEl) {
-    const handle = userNameEl.querySelector('a[href^="/"]')?.pathname?.split("/")[1];
-    if (handle && handle.toLowerCase() !== author) return null;
+  if (RESERVED_HANDLES.has(author)) return null;
+
+  // Verify outer byline handle agrees with the status URL author when present.
+  if (outerUserName) {
+    const profileLink = Array.from(outerUserName.querySelectorAll('a[href^="/"]'))
+      .find(a => /^\/[A-Za-z0-9_]{1,15}\/?$/.test(a.pathname || a.getAttribute?.("href") || ""));
+    const handle = (profileLink?.pathname || profileLink?.getAttribute?.("href") || "").split("/")[1];
+    if (handle && !RESERVED_HANDLES.has(handle.toLowerCase()) && handle.toLowerCase() !== author) {
+      return null;
+    }
   }
+
   const classicText = post.querySelector('[data-testid="tweetText"]');
   let text = "";
   if (classicText && !classicText.closest?.('div[role="link"]')) {
@@ -36,11 +103,18 @@ function readArticle(post) {
     }
   }
   const parsedDate = time?.dateTime ? Date.parse(time.dateTime) : NaN;
+  const hasDate = Number.isFinite(parsedDate);
+  const repost = isRepost(post);
+  const reply = isReply(post);
   return {
     author,
     id: match[2],
-    date: Number.isFinite(parsedDate) ? parsedDate : Date.now(),
-    text: text || "Media post"
+    date: hasDate ? parsedDate : 0,
+    hasDate,
+    hasText: Boolean(text),
+    text: text || "Media post",
+    isRepost: repost,
+    isReply: reply
   };
 }
 
@@ -48,12 +122,13 @@ function readArticle(post) {
 // that happen to mention "Replying to @someone" are never filtered out.
 function isReply(post) {
   if (!post) return false;
-  if (post.querySelector('[data-testid="replyingTo"], [data-testid="tweetReplyContext"]')) {
+  const replyCtx = post.querySelector('[data-testid="replyingTo"], [data-testid="tweetReplyContext"]');
+  if (replyCtx && !replyCtx.closest?.('div[role="link"]')) {
     return true;
   }
   const nodes = post.querySelectorAll("div, span");
   for (const node of nodes) {
-    if (node.closest('[data-testid="tweetText"], div[role="link"], button, [role="group"]')) continue;
+    if (node.closest('[data-testid="tweetText"], [data-testid="socialContext"], div[role="link"], button, [role="group"]')) continue;
     if (node.children.length > 2) continue;
     const txt = (node.textContent || "").trim();
     if (/^Replying to\s+@/i.test(txt)) return true;
@@ -187,7 +262,8 @@ const profileObserver = new MutationObserver(records => {
   profileFrame = requestAnimationFrame(() => {
     profileFrame = null;
     if (focusEnabled) {
-      if (loaded && pendingPosts.size) collectThreads(pendingPosts);
+      const canCollect = loaded && account && WO.classifyRoute(location.pathname, account).profilePosts;
+      if (canCollect && pendingPosts.size) collectThreads(pendingPosts);
       if (pendingRecsScan && profileColumn) hideProfileRecommendations(profileColumn);
     }
     pendingPosts.clear();
@@ -207,7 +283,9 @@ function watchProfile(column) {
   profileColumn = column;
   if (!column || !focusEnabled) return;
   profileObserver.observe(column, { childList: true, subtree: true });
-  if (loaded) collectThreads(column.querySelectorAll("article"));
+  if (loaded && account && WO.classifyRoute(location.pathname, account).profilePosts) {
+    collectThreads(column.querySelectorAll("article"));
+  }
   hideProfileRecommendations(column);
 }
 
@@ -225,25 +303,43 @@ const publishObserver = new MutationObserver(records => {
       if (node.nodeType !== Node.ELEMENT_NODE) continue;
       const alertSel = '[data-testid="toast"], [role="alert"], [role="status"]';
       const toast = node.closest(alertSel) || node.querySelector(alertSel);
-      if (toast && /failed|not sent|wasn.?t sent|couldn.?t send|something went wrong/i.test(toast.textContent || "")) {
-        return stopPublishWatch();
-      }
-      const link = toast?.querySelector('a[href*="/status/"]');
-      const match = link?.pathname?.match(/^\/(\w+|i\/web)\/status\/(\d+)\/?$/i);
-      if (match && link.origin === location.origin && !link.closest("article")) {
-        const author = match[1].toLowerCase();
-        if ([account, "i", "i/web"].includes(author)) {
-          return rememberPublished(match[2]);
+      if (toast) {
+        const toastText = (toast.textContent || "").trim();
+        if (/failed|not sent|wasn.?t sent|couldn.?t send|unable to send|duplicate|something went wrong|error/i.test(toastText)) {
+          return stopPublishWatch();
+        }
+        const link = toast.querySelector('a[href*="/status/"]');
+        const match = link?.pathname?.match(/^\/([A-Za-z0-9_]{1,15}|i\/web)\/status\/(\d+)\/?$/i);
+        if (match && link.origin === location.origin && !link.closest("article")) {
+          const author = match[1].toLowerCase();
+          const explicitlySent = /your post was sent|post was sent|your tweet was sent|tweet was sent|posted/i.test(toastText);
+          if (author === account && (explicitlySent || /\bview\b/i.test(toastText))) {
+            return rememberPublished(match[2]);
+          }
+          if (author === "i/web" && explicitlySent) {
+            return rememberPublished(match[2]);
+          }
         }
       }
 
-      const post = node.closest("article") || node.querySelector("article");
-      if (!post || !currentColumn?.contains(post)) continue;
-      const entry = readArticle(post);
-      if (entry?.author === account && entry.date >= pendingPublish.date - 2000 &&
-          WO.normalizeTextForCompare(entry.text) === WO.normalizeTextForCompare(pendingPublish.text) &&
-          !isReply(post)) {
-        return rememberPublished(entry.id);
+      // Only match newly rendered timeline posts when we have real typed text
+      // AND a real <time> timestamp (never match empty/"Media post" placeholders).
+      if (!pendingPublish.hasText) continue;
+      const articles = [];
+      if (node.matches?.("article")) articles.push(node);
+      else if (node.closest?.("article")) articles.push(node.closest("article"));
+      if (node.querySelectorAll) {
+        for (const a of node.querySelectorAll("article")) articles.push(a);
+      }
+      for (const post of articles) {
+        if (!currentColumn?.contains(post)) continue;
+        const entry = readArticle(post);
+        if (!entry || entry.author !== account || !entry.hasDate || !entry.hasText) continue;
+        if (entry.isReply || entry.isRepost) continue;
+        if (entry.date >= pendingPublish.date - 2000 &&
+            WO.normalizeTextForCompare(entry.text) === WO.normalizeTextForCompare(pendingPublish.text)) {
+          return rememberPublished(entry.id);
+        }
       }
     }
   }
@@ -258,16 +354,20 @@ function stopPublishWatch() {
 
 function rememberPublished(id) {
   if (!pendingPublish) return;
-  const { author, text, date } = pendingPublish;
+  const { author, text, date, hasText } = pendingPublish;
   stopPublishWatch();
-  if (author !== account) return;
+  if (!account || author !== account) return;
+  const cleanId = String(id || "");
+  if (!/^\d+$/.test(cleanId)) return;
   const row = {
     type: "threads",
     original: true,
     published: true,
+    verified: true,
     source: "published",
-    id,
-    text,
+    author: account,
+    id: cleanId,
+    text: hasText ? text : "Media post",
     date
   };
   const key = keyFor(row);
@@ -279,8 +379,12 @@ function rememberPublished(id) {
 function watchPublish() {
   const target = editor();
   if (!focusEnabled || !target || !account || postButton?.matches(':disabled,[aria-disabled="true"]')) return;
+  const rawText = readEditorText(target).trim();
+  const hasText = Boolean(rawText);
+  const hasMedia = Boolean(currentComposer?.querySelector?.('[data-testid="attachments"]'));
+  if (!hasText && !hasMedia) return;
   stopPublishWatch();
-  pendingPublish = { author: account, text: readEditorText(target).trim() || "Media post", date: Date.now() };
+  pendingPublish = { author: account, text: rawText, hasText, date: Date.now() };
   publishObserver.observe(document.body, { childList: true, subtree: true });
   publishTimeout = setTimeout(stopPublishWatch, 30000);
 }

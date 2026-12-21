@@ -1,4 +1,4 @@
-X Writing Studio 1.0.0
+X Writing Studio 1.1.0
 https://github.com/mugenkyou/x-writing-studio
 License: MIT
 

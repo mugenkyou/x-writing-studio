@@ -1,5 +1,5 @@
 export const GITHUB = "https://github.com/mugenkyou/x-writing-studio";
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const RELEASES = `${GITHUB}/releases`;
 export const ISSUES = `${GITHUB}/issues`;
 export const ZIP = `${RELEASES}/download/v${VERSION}/write-only-for-x-v${VERSION}.zip`;

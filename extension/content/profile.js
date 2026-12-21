@@ -44,30 +44,45 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
 
 .wrap {
   width: 100%;
-  max-width: 820px;
+  max-width: 760px;
   margin-inline: auto;
-  padding: 24px 28px 80px;
+  padding: 28px 28px 96px;
 }
 
-/* Top utility bar */
+/* Understated top navigation */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 28px;
 }
 .topbar-left, .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
+.ghost-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 2px;
+  font-size: 13px;
+  font-weight: 450;
+  color: #7a7a7a;
+  letter-spacing: -0.005em;
+  transition: color 150ms ease;
+}
+.ghost-link:hover { color: #ffffff; }
+:host([data-theme="light"]) .ghost-link { color: #6e665c; }
+:host([data-theme="light"]) .ghost-link:hover { color: #181614; }
+
 .pill-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 13px;
-  border-radius: 999px;
+  padding: 6px 14px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
   color: #d4d4d4;
@@ -76,47 +91,33 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 .pill-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.36);
   color: #ffffff;
 }
-.pill-btn.primary {
-  background: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
-  font-weight: 600;
-}
-.pill-btn.primary:hover { opacity: 0.9; }
 :host([data-theme="light"]) .pill-btn {
-  border-color: rgba(24, 22, 20, 0.16);
+  border-color: rgba(24, 22, 20, 0.18);
   color: #554e45;
 }
 :host([data-theme="light"]) .pill-btn:hover {
-  background: rgba(24, 22, 20, 0.06);
+  background: rgba(24, 22, 20, 0.05);
+  border-color: rgba(24, 22, 20, 0.36);
   color: #181614;
 }
-:host([data-theme="light"]) .pill-btn.primary {
-  background: #181614;
-  color: #f7f4ee;
-  border-color: #181614;
-}
 
-/* Compact tasteful cover banner */
+/* Editorial profile header */
 .hero {
   position: relative;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  padding-bottom: 20px;
-}
-:host([data-theme="light"]) .hero {
-  border-color: rgba(24, 22, 20, 0.12);
+  padding-bottom: 24px;
 }
 .banner {
   width: 100%;
-  height: 152px;
-  border-radius: 14px;
+  height: 148px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #0d0d0d;
+  background: #0b0b0b;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 4px;
 }
 :host([data-theme="light"]) .banner {
   background: #ebe6dc;
@@ -133,32 +134,46 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-top: -36px;
-  padding-inline: 12px;
+  margin-top: -42px;
+  padding-inline: 10px;
 }
 .identity-row.no-banner {
   margin-top: 0;
   padding-inline: 0;
   align-items: center;
 }
+.identity-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
 .avatar {
-  width: 78px;
-  height: 78px;
+  width: 84px;
+  height: 84px;
   border-radius: 999px;
   overflow: hidden;
-  border: 3px solid #000000;
-  background: #141414;
+  border: 4px solid #000000;
+  background: #121212;
   flex: none;
   display: grid;
   place-items: center;
-  color: #a3a3a3;
-  font-weight: 600;
-  font-size: 26px;
+  color: #8f8f8f;
+  font-weight: 500;
+  font-size: 28px;
+}
+.identity-row.no-banner .avatar {
+  width: 72px;
+  height: 72px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 :host([data-theme="light"]) .avatar {
   border-color: #f7f4ee;
   background: #e5dfd3;
   color: #554e45;
+}
+:host([data-theme="light"]) .identity-row.no-banner .avatar {
+  border-color: rgba(24, 22, 20, 0.14);
 }
 .avatar img {
   width: 100%;
@@ -170,30 +185,38 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-bottom: 4px;
+  flex: none;
 }
 .identity-text {
-  margin-top: 12px;
-  padding-inline: 12px;
+  margin-top: 16px;
+  padding-inline: 10px;
 }
-.identity-text.no-banner { padding-inline: 0; }
+.identity-text.no-banner {
+  margin-top: 18px;
+  padding-inline: 0;
+}
+.inline-title { min-width: 0; }
 .display-name {
   margin: 0;
-  font: 650 clamp(22px, 2.8vw, 28px)/1.2 system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.025em;
+  font: 600 clamp(26px, 3.2vw, 34px)/1.14 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  overflow-wrap: anywhere;
 }
+:host([data-theme="light"]) .display-name { color: #181614; }
 .handle {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 14px;
-  color: #8f8f8f;
+  color: #7a7a7a;
+  letter-spacing: -0.005em;
 }
 :host([data-theme="light"]) .handle { color: #6e665c; }
 .bio {
-  margin: 12px 0 0;
-  max-width: 62ch;
-  font-size: 15px;
-  line-height: 1.55;
-  color: #e5e5e5;
+  margin: 16px 0 0;
+  max-width: 60ch;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: #e0e0e0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -202,64 +225,80 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
-  margin-top: 12px;
+  gap: 6px 10px;
+  margin-top: 14px;
   font-size: 13px;
-  color: #9e9e9e;
+  color: #808080;
 }
 :host([data-theme="light"]) .meta-row { color: #665e54; }
+.meta-sep { color: #474747; user-select: none; }
+:host([data-theme="light"]) .meta-sep { color: #b5aea3; }
 .meta-row a {
+  color: #b5b5b5;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(255, 255, 255, 0.28);
+  text-decoration-color: rgba(255, 255, 255, 0.22);
+  transition: color 140ms ease, text-decoration-color 140ms ease;
 }
-.meta-row a:hover { color: #ffffff; }
+.meta-row a:hover { color: #ffffff; text-decoration-color: rgba(255, 255, 255, 0.55); }
+:host([data-theme="light"]) .meta-row a { color: #3a342d; text-decoration-color: rgba(24, 22, 20, 0.25); }
 :host([data-theme="light"]) .meta-row a:hover { color: #181614; }
 .stats-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  margin-top: 14px;
+  gap: 20px;
+  margin-top: 16px;
   font-size: 13.5px;
-  color: #9e9e9e;
+  color: #7a7a7a;
 }
+.stats-row a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  transition: color 140ms ease;
+}
+.stats-row a:hover { color: #d4d4d4; }
 .stats-row strong {
   color: #ffffff;
   font-weight: 600;
-  margin-right: 4px;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 :host([data-theme="light"]) .stats-row strong { color: #181614; }
+:host([data-theme="light"]) .stats-row a:hover { color: #181614; }
 
 /* Navigation tabs */
 .tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 6px;
+  margin-top: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   overflow-x: auto;
   scrollbar-width: none;
 }
-:host([data-theme="light"]) .tabs { border-color: rgba(24, 22, 20, 0.12); }
+.tabs::-webkit-scrollbar { display: none; }
+:host([data-theme="light"]) .tabs { border-color: rgba(24, 22, 20, 0.1); }
 .tabs a,
 .tabs button {
-  padding: 10px 14px;
+  position: relative;
+  padding: 12px 14px;
   font-size: 13.5px;
-  font-weight: 500;
-  color: #8f8f8f;
-  border-bottom: 2px solid transparent;
+  font-weight: 450;
+  color: #7a7a7a;
+  border-bottom: 1.5px solid transparent;
+  margin-bottom: -1px;
   white-space: nowrap;
-  transition: color 140ms ease, border-color 140ms ease;
+  transition: color 150ms ease, border-color 150ms ease;
 }
 .tabs a:hover,
-.tabs button:hover { color: #ffffff; }
+.tabs button:hover { color: #e5e5e5; }
 .tabs a[aria-current="page"],
 .tabs button[aria-current="page"] {
   color: #ffffff;
   border-bottom-color: #ffffff;
-  font-weight: 600;
+  font-weight: 550;
 }
 :host([data-theme="light"]) .tabs a:hover,
 :host([data-theme="light"]) .tabs button:hover { color: #181614; }
@@ -269,29 +308,43 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
   border-bottom-color: #181614;
 }
 
-/* Clean chronological writing feed */
+/* Personal writing archive feed */
 .feed {
   display: flex;
   flex-direction: column;
 }
 .post {
-  padding: 22px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 28px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-:host([data-theme="light"]) .post { border-color: rgba(24, 22, 20, 0.1); }
+.post:last-of-type { border-bottom-color: rgba(255, 255, 255, 0.06); }
+:host([data-theme="light"]) .post { border-color: rgba(24, 22, 20, 0.09); }
+.pinned-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #737373;
+  margin-bottom: 10px;
+}
 .post-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .post-avatar {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   overflow: hidden;
   background: #141414;
   flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+:host([data-theme="light"]) .post-avatar {
+  background: #e5dfd3;
+  border-color: rgba(24, 22, 20, 0.1);
 }
 .post-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .post-byline {
@@ -300,100 +353,109 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffffff; outline-offs
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 13px;
+  line-height: 1.3;
 }
-.post-byline strong { font-weight: 600; color: #ffffff; }
-:host([data-theme="light"]) .post-byline strong { color: #181614; }
-.post-byline span, .post-byline a { color: #8c8c8c; font-size: 13px; }
-.post-byline a:hover { text-decoration: underline; color: #d4d4d4; }
-.pinned-tag {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #a3a3a3;
-  margin-bottom: 6px;
+.post-byline strong { font-weight: 550; color: #d9d9d9; }
+:host([data-theme="light"]) .post-byline strong { color: #2b2622; }
+.post-byline .muted-meta, .post-byline a {
+  color: #6e6e6e;
+  font-size: 12.5px;
 }
+.post-byline a:hover { color: #c7c7c7; text-decoration: underline; text-underline-offset: 2px; }
+:host([data-theme="light"]) .post-byline .muted-meta,
+:host([data-theme="light"]) .post-byline a { color: #7a7268; }
 .post-text {
   margin: 0;
-  max-width: 68ch;
-  font-size: 16.5px;
-  line-height: 1.62;
-  color: #f5f5f5;
+  max-width: 66ch;
+  font-size: 17px;
+  line-height: 1.66;
+  letter-spacing: -0.006em;
+  color: #f4f4f4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-:host([data-theme="light"]) .post-text { color: #1f1b18; }
+:host([data-theme="light"]) .post-text { color: #181614; }
 .post-media {
   display: grid;
   gap: 8px;
-  margin-top: 12px;
-  max-width: 620px;
+  margin-top: 16px;
+  max-width: 640px;
 }
 .post-media.cols-2 { grid-template-columns: 1fr 1fr; }
 .post-media img {
   width: 100%;
-  max-height: 420px;
+  max-height: 440px;
   object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: block;
 }
+:host([data-theme="light"]) .post-media img { border-color: rgba(24, 22, 20, 0.1); }
 .post-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
-  margin-top: 12px;
+  gap: 4px 18px;
+  margin-top: 16px;
 }
 .act {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
-  margin-left: -8px;
-  border-radius: 8px;
+  gap: 6px;
+  padding: 5px 7px;
+  margin-left: -7px;
+  border-radius: 6px;
   font-size: 12.5px;
-  color: #8c8c8c;
+  color: #6e6e6e;
   font-variant-numeric: tabular-nums;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: color 140ms ease, background-color 140ms ease;
 }
 .act:hover {
-  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
-.act.active { color: #ffffff; font-weight: 600; }
+.act.active { color: #ffffff; font-weight: 550; }
+:host([data-theme="light"]) .act { color: #7a7268; }
 :host([data-theme="light"]) .act:hover {
-  background: rgba(24, 22, 20, 0.06);
   color: #181614;
+  background: rgba(24, 22, 20, 0.05);
 }
-.act svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.act svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 .empty-state {
-  padding: 48px 16px;
+  padding: 64px 16px;
   text-align: center;
-  color: #8f8f8f;
+  color: #7a7a7a;
   font-size: 14.5px;
+  line-height: 1.6;
 }
-.empty-state p { margin: 0 0 14px; }
+.empty-state p { margin: 0 0 18px; }
 .load-more-row {
   display: flex;
   justify-content: center;
-  padding-top: 24px;
+  padding-top: 32px;
 }
 
 @media (max-width: 1059px) {
   :host { inset: 0; }
-  .wrap { padding: 62px 16px 72px; }
-  .banner { height: 124px; }
-  .avatar { width: 64px; height: 64px; }
-  .identity-row { margin-top: -30px; padding-inline: 6px; }
-  .identity-text { padding-inline: 6px; }
-  .post-text { font-size: 15.5px; }
+  .wrap { padding: 62px 20px 80px; }
+  .topbar { margin-bottom: 20px; }
+  .banner { height: 120px; }
+  .avatar { width: 68px; height: 68px; }
+  .identity-row { margin-top: -34px; padding-inline: 4px; }
+  .identity-text { padding-inline: 4px; }
+  .post { padding: 24px 0; }
+  .post-text { font-size: 16px; line-height: 1.62; }
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
+  .wrap { padding: 60px 16px 76px; }
+  .identity-row.no-banner { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .identity-main { gap: 14px; }
+  .avatar, .identity-row.no-banner .avatar { width: 60px; height: 60px; }
   .post-media.cols-2 { grid-template-columns: 1fr; }
-  .topbar { flex-wrap: wrap; }
+  .post-actions { gap: 4px 12px; }
+  .tabs a, .tabs button { padding: 10px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :host { transition: none; }
@@ -467,6 +529,7 @@ function extractProfileMeta(column, handle) {
     location: "",
     website: "",
     websiteLabel: "",
+    joined: "",
     following: "",
     followers: "",
     bannerUrl: "",
@@ -517,10 +580,10 @@ function extractProfileMeta(column, handle) {
   const bioEl = column.querySelector('[data-testid="UserDescription"]');
   if (bioEl) meta.bio = (bioEl.innerText || bioEl.textContent || "").trim();
 
-  // Location & Website
+  // Location, Website & Join date (supports classic & new Tailwind X)
   const locEl = column.querySelector('[data-testid="UserLocation"]');
   if (locEl) meta.location = (locEl.textContent || "").trim();
-  const urlEl = column.querySelector('[data-testid="UserUrl"] a, [data-testid="UserUrl"]');
+  const urlEl = column.querySelector('[data-testid="UserUrl"] a') || column.querySelector('[data-testid="UserUrl"]');
   if (urlEl) {
     const rawHref = urlEl.getAttribute?.("href") || "";
     const safeUrl = safeExternalUrl(rawHref);
@@ -528,6 +591,13 @@ function extractProfileMeta(column, handle) {
       meta.website = safeUrl;
       meta.websiteLabel = (urlEl.textContent || "").trim() || safeUrl.replace(/^https?:\/\//, "");
     }
+  }
+  const joinEl =
+    column.querySelector('[data-testid="UserJoinDate"]') ||
+    column.querySelector('a[href$="/about" i]');
+  if (joinEl) {
+    const jt = (joinEl.textContent || "").trim();
+    if (/^joined\s+/i.test(jt)) meta.joined = jt;
   }
 
   // Following & Followers counts (classic + fallback link text)
@@ -691,6 +761,12 @@ function extractPostsFromColumn(column) {
       articleRef: article
     });
   }
+  list.sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return typeof WO.comparePostsNewestFirst === "function"
+      ? WO.comparePostsNewestFirst(a, b)
+      : 0;
+  });
   return list;
 }
 
@@ -712,6 +788,9 @@ function computePortfolioSignature(meta, posts, activeTabKey) {
     meta.name,
     meta.handle,
     meta.bio,
+    meta.location,
+    meta.website,
+    meta.joined,
     meta.following,
     meta.followers,
     meta.bannerUrl,
@@ -748,12 +827,12 @@ function renderPortfolio(force = false) {
 
   const frag = document.createDocumentFragment();
 
-  // Top bar
+  // Understated top navigation
   const topbar = pfEl("div", { class: "topbar" }, [
     pfEl("div", { class: "topbar-left" }, [
       pfEl("button", {
         type: "button",
-        class: "pill-btn",
+        class: "ghost-link",
         text: "← Back to writing",
         onClick: () => navigateSameTab("/home")
       })
@@ -761,7 +840,7 @@ function renderPortfolio(force = false) {
     pfEl("div", { class: "topbar-right" }, [
       pfEl("button", {
         type: "button",
-        class: "pill-btn",
+        class: "ghost-link",
         text: "Native X view",
         onClick: () => {
           portfolioBypassedPath = WO.normalizePath(location.pathname);
@@ -772,7 +851,7 @@ function renderPortfolio(force = false) {
   ]);
   frag.append(topbar);
 
-  // Header
+  // Editorial profile header
   const hero = pfEl("section", { class: "hero" });
   const hasBanner = Boolean(meta.bannerUrl);
   if (hasBanner) {
@@ -800,7 +879,6 @@ function renderPortfolio(force = false) {
         portfolioBypassedPath = WO.normalizePath(location.pathname);
         teardownPortfolio();
         target.click();
-        // Fallback if X's settings link didn't trigger SPA navigation
         setTimeout(() => {
           if (location.pathname === before && target.tagName === "A") {
             const href = safeRelativePath(target.getAttribute("href") || "");
@@ -811,49 +889,65 @@ function renderPortfolio(force = false) {
     }));
   }
 
-  hero.append(pfEl("div", { class: "identity-row" + (hasBanner ? "" : " no-banner") }, [avatar, profileActions]));
-
   const textBlock = pfEl("div", { class: "identity-text" + (hasBanner ? "" : " no-banner") });
-  textBlock.append(pfEl("h1", { class: "display-name", text: meta.name || (meta.handle ? `@${meta.handle}` : "Your profile") }));
-  if (meta.handle) {
-    textBlock.append(pfEl("p", { class: "handle", text: `@${meta.handle}` }));
+  if (hasBanner) {
+    hero.append(pfEl("div", { class: "identity-row" }, [avatar, profileActions]));
+    textBlock.append(pfEl("h1", { class: "display-name", text: meta.name || (meta.handle ? `@${meta.handle}` : "Your profile") }));
+    if (meta.handle) textBlock.append(pfEl("p", { class: "handle", text: `@${meta.handle}` }));
+  } else {
+    // Without a cover banner, pair avatar + name/handle inline for a tighter editorial look.
+    const titleGroup = pfEl("div", { class: "inline-title" }, [
+      pfEl("h1", { class: "display-name", text: meta.name || (meta.handle ? `@${meta.handle}` : "Your profile") }),
+      meta.handle ? pfEl("p", { class: "handle", text: `@${meta.handle}` }) : null
+    ]);
+    hero.append(pfEl("div", { class: "identity-row no-banner" }, [
+      pfEl("div", { class: "identity-main" }, [avatar, titleGroup]),
+      profileActions
+    ]));
   }
+
   if (meta.bio) {
     textBlock.append(pfEl("p", { class: "bio", text: meta.bio }));
   }
-  if (meta.location || meta.website) {
+
+  const metaParts = [];
+  if (meta.location) metaParts.push(pfEl("span", { text: meta.location }));
+  if (meta.website) {
+    metaParts.push(pfEl("a", {
+      href: meta.website,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: meta.websiteLabel || meta.website
+    }));
+  }
+  if (meta.joined) metaParts.push(pfEl("span", { text: meta.joined }));
+  if (metaParts.length) {
     const metaRow = pfEl("div", { class: "meta-row" });
-    if (meta.location) metaRow.append(pfEl("span", { text: meta.location }));
-    if (meta.website) {
-      metaRow.append(pfEl("a", {
-        href: meta.website,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        text: meta.websiteLabel || meta.website
-      }));
-    }
+    metaParts.forEach((node, idx) => {
+      if (idx > 0) metaRow.append(pfEl("span", { class: "meta-sep", text: "·" }));
+      metaRow.append(node);
+    });
     textBlock.append(metaRow);
   }
+
   if (meta.following || meta.followers) {
     const statsRow = pfEl("div", { class: "stats-row" });
     const hStat = (meta.handle || account || "").toLowerCase();
     if (meta.following) {
-      const fNode = pfEl("a", {
+      statsRow.append(pfEl("a", {
         href: hStat ? `/${hStat}/following` : undefined,
         onClick: hStat ? e => { e.preventDefault(); navigateSameTab(`/${hStat}/following`); } : undefined
-      }, [pfEl("strong", { text: meta.following }), document.createTextNode("Following")]);
-      statsRow.append(fNode);
+      }, [pfEl("strong", { text: meta.following }), document.createTextNode("Following")]));
     }
     if (meta.followers) {
-      const flNode = pfEl("a", {
+      statsRow.append(pfEl("a", {
         href: hStat ? `/${hStat}/verified_followers` : undefined,
         onClick: hStat ? e => { e.preventDefault(); navigateSameTab(`/${hStat}/verified_followers`); } : undefined
-      }, [pfEl("strong", { text: meta.followers }), document.createTextNode("Followers")]);
-      statsRow.append(flNode);
+      }, [pfEl("strong", { text: meta.followers }), document.createTextNode("Followers")]));
     }
     textBlock.append(statsRow);
   }
-  hero.append(textBlock);
+  if (textBlock.childNodes.length) hero.append(textBlock);
   frag.append(hero);
 
   // Navigation Tabs (wired to X's real <button>/<a> tabs so Media/Posts never break)
@@ -917,8 +1011,8 @@ function renderPortfolio(force = false) {
       if (post.avatarUrl) av.append(pfEl("img", { src: post.avatarUrl, alt: "" }));
       const byline = pfEl("div", { class: "post-byline" }, [
         pfEl("strong", { text: post.displayName }),
-        pfEl("span", { text: `@${post.author}` }),
-        document.createTextNode("·"),
+        pfEl("span", { class: "muted-meta", text: `@${post.author}` }),
+        pfEl("span", { class: "muted-meta", text: "·" }),
         pfEl("a", {
           href: post.permalink,
           text: post.timeLabel || WO.formatShortDate(post.date) || "View",

@@ -1,14 +1,14 @@
 name: Release extension
-# Publishes the ZIP for an existing tag. Run it by hand for later versions.
+# Publishes the ZIP when a v* tag is pushed, or when triggered manually.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag, e.g. v1.0.0
+        description: Existing tag, e.g. v1.1.0
         required: true
   push:
-    branches: [main]
-    paths: [.github/workflows/release.yml]
+    tags:
+      - "v*"
 permissions:
   contents: write
 jobs:
@@ -21,7 +21,7 @@ jobs:
       - name: Package and publish
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag || 'v1.0.0' }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is already released"; exit 0; fi
           git archive --format=zip -o "write-only-for-x-$TAG.zip" "$TAG" extension

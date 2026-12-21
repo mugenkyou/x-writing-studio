@@ -63,11 +63,11 @@ archiveFiles.addEventListener("change", async () => {
     barFill.style.width = `${Math.round(((fi + 0.5) / chosen.length) * 55)}%`;
     try {
       const source = await file.text();
-      const parsed = WO.parseArchiveSource(source);
+      const parsed = WO.parseArchiveSource(source, name);
       skippedTotal += parsed.skipped;
       for (const row of parsed.posts) {
         const key = name + ":threads:" + row.id;
-        if (entries.has(key) || items[key]?.archive) {
+        if (entries.has(key) || items[key]?.archive || items[key]?.published) {
           duplicateTotal += 1;
           continue;
         }

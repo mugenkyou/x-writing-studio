@@ -417,7 +417,7 @@ const WO = (() => {
     };
   }
 
-  function parseArchiveSource(source) {
+  function parseArchiveSource(source, expectedAccount = "") {
     if (typeof source !== "string" || !source.trim()) {
       throw new Error("Empty archive file.");
     }
@@ -437,6 +437,8 @@ const WO = (() => {
     if (!Array.isArray(rows)) {
       throw new Error("Archive file does not contain a tweet array.");
     }
+    const acc =
+      typeof expectedAccount === "string" ? expectedAccount.toLowerCase() : "";
     const posts = [];
     let skipped = 0;
     for (const item of rows) {
@@ -450,9 +452,18 @@ const WO = (() => {
         tweet.in_reply_to_status_id ||
         tweet.in_reply_to_user_id_str ||
         tweet.in_reply_to_user_id ||
+        tweet.in_reply_to_screen_name ||
         tweet.retweeted_status ||
-        (typeof tweet.full_text === "string" && /^RT @/.test(tweet.full_text))
+        (typeof tweet.full_text === "string" && /^RT @/i.test(tweet.full_text))
       ) {
+        skipped += 1;
+        continue;
+      }
+      const tweetHandle =
+        typeof tweet.user?.screen_name === "string"
+          ? tweet.user.screen_name.toLowerCase()
+          : "";
+      if (acc && tweetHandle && tweetHandle !== acc) {
         skipped += 1;
         continue;
       }
@@ -466,15 +477,18 @@ const WO = (() => {
           ? decodeHtmlEntities(tweet.full_text)
           : "Media post";
       const parsedDate = Date.parse(tweet.created_at);
-      posts.push({
+      const entry = {
         id,
         type: "threads",
         original: true,
         archive: true,
+        verified: true,
         source: "archived",
         date: Number.isFinite(parsedDate) ? parsedDate : 0,
         text: rawText,
-      });
+      };
+      if (acc) entry.author = acc;
+      posts.push(entry);
     }
     return { posts, skipped };
   }
@@ -544,7 +558,7 @@ const WO = (() => {
         const t = normalizeThread(row);
         if (t) threadDrafts.push(t);
       } else if (row.type === "threads" && row.original) {
-        posts.push({
+        const entry = {
           type: "threads",
           original: true,
           id: String(row.id),
@@ -552,6 +566,7 @@ const WO = (() => {
           date: Number.isFinite(row.date) ? row.date : 0,
           archive: Boolean(row.archive),
           published: Boolean(row.published),
+          verified: Boolean(row.verified),
           source:
             row.source ||
             (row.archive
@@ -559,7 +574,11 @@ const WO = (() => {
               : row.published
                 ? "published"
                 : "observed"),
-        });
+        };
+        if (typeof row.author === "string" && row.author) {
+          entry.author = row.author.toLowerCase();
+        }
+        posts.push(entry);
       }
     }
     return {
@@ -618,7 +637,7 @@ const WO = (() => {
           !/^\d+$/.test(String(item.id || ""))
         )
           continue;
-        posts.push({
+        const entry = {
           type: "threads",
           original: true,
           id: String(item.id),
@@ -629,6 +648,7 @@ const WO = (() => {
               : 0,
           archive: Boolean(item.archive),
           published: Boolean(item.published),
+          verified: Boolean(item.verified),
           source: ["archived", "published", "observed"].includes(item.source)
             ? item.source
             : item.archive
@@ -636,7 +656,11 @@ const WO = (() => {
               : item.published
                 ? "published"
                 : "observed",
-        });
+        };
+        if (typeof item.author === "string" && item.author) {
+          entry.author = item.author.toLowerCase();
+        }
+        posts.push(entry);
       }
     }
     const preferences =
@@ -703,7 +727,7 @@ const WO = (() => {
   }
 
   function formatRelativeTime(ts, nowMs = Date.now()) {
-    if (!ts || !Number.isFinite(ts)) return "";
+    if (typeof ts !== "number" || !Number.isFinite(ts) || ts <= 0) return "";
     const diffSec = Math.max(0, Math.round((nowMs - ts) / 1000));
     if (diffSec < 10) return "just now";
     if (diffSec < 60) return diffSec + "s ago";
@@ -747,6 +771,45 @@ const WO = (() => {
     return "observed";
   }
 
+  function compareSnowflakeIds(a, b) {
+    const idA = String(a || "");
+    const idB = String(b || "");
+    if (!/^\d+$/.test(idA) || !/^\d+$/.test(idB)) return 0;
+    if (idA.length !== idB.length) return idB.length - idA.length;
+    if (idA === idB) return 0;
+    return idB > idA ? 1 : -1;
+  }
+
+  // Sort posts newest-first using timestamps when both exist, falling back to
+  // X Snowflake ID order so posts without <time> never invert to oldest-first.
+  function comparePostsNewestFirst(a, b) {
+    const tA = Number(a?.date) || 0;
+    const tB = Number(b?.date) || 0;
+    if (tA > 0 && tB > 0 && tB !== tA) return tB - tA;
+    const idCmp = compareSnowflakeIds(a?.id, b?.id);
+    if (idCmp !== 0) return idCmp;
+    return tB - tA;
+  }
+
+  function isVerifiedMyPost(row, activeAccount) {
+    if (!row || typeof row !== "object") return false;
+    if (row.type !== "threads" || row.original !== true) return false;
+    if (!/^\d+$/.test(String(row.id || ""))) return false;
+    if (row.repost === true || row.reply === true) return false;
+    if (/^RT @[A-Za-z0-9_]+:/i.test(String(row.text || ""))) return false;
+    const acc =
+      typeof activeAccount === "string" ? activeAccount.toLowerCase() : "";
+    if (!acc) return false;
+    if (typeof row.author === "string" && row.author.trim()) {
+      if (row.author.trim().toLowerCase() !== acc) return false;
+    }
+    const src = postSource(row);
+    if (src === "published" || src === "archived") return true;
+    // Legacy observed entries lack author/verified metadata and may have been
+    // captured from another profile, a repost, or a quoted link before the fix.
+    return src === "observed" && row.verified === true;
+  }
+
   return {
     URL_WEIGHT,
     STANDARD_LIMIT,
@@ -785,6 +848,8 @@ const WO = (() => {
     formatClock,
     formatDuration,
     postSource,
+    isVerifiedMyPost,
+    comparePostsNewestFirst,
   };
 })();
 

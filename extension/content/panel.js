@@ -43,6 +43,7 @@ const paths = {
   plus: "M12 5V19M5 12H19",
   trash: "M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7",
   up: "M6 15L12 9L18 15",
+  star: "M12 3L14.8 8.8L21 9.7L16.5 14.1L17.6 20.3L12 17.4L6.4 20.3L7.5 14.1L3 9.7L9.2 8.8Z",
 };
 
 function icon(name) {
@@ -242,6 +243,12 @@ aside section button, aside section a { width: 100%; }
   display: flex; align-items: center; justify-content: space-between; gap: 4px;
 }
 .sidebar-footer button { padding: 6px 8px; font-size: 12px; color: var(--ink-muted); }
+.sidebar-star {
+  justify-content: center; gap: 6px; margin-top: 2px; padding: 5px 8px;
+  font-size: 11.5px; color: var(--ink-soft); border-radius: 8px;
+}
+.sidebar-star svg { width: 13px; height: 13px; }
+.sidebar-star:hover { color: var(--ink); background: var(--bg-hover); }
 
 /* Popover menu */
 #options {
@@ -331,14 +338,171 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.56); backdrop-filter: blur(4px); 
 .thread-post textarea { min-height: 82px; padding: 8px 10px; background: var(--bg-elev); }
 
 /* Dashboard */
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
-.stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-.stat-card .num { font-size: 24px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.stat-card .lbl { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
-.activity-chart { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; align-items: end; height: 92px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
-.activity-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
-.activity-bar .fill { width: 100%; min-height: 3px; border-radius: 4px; background: var(--accent); opacity: 0.85; }
-.activity-bar .fill.zero { background: var(--border-strong); opacity: 0.5; }
+.dash-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  padding-bottom: 16px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.dash-title {
+  margin: 0; font-size: 20px; font-weight: 600;
+  letter-spacing: -0.025em; color: var(--ink);
+}
+.dash-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-muted); }
+.dash-head-meta { display: flex; align-items: center; gap: 10px; }
+.dash-range {
+  font-size: 12px; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.dash-refresh { padding: 5px 11px; font-size: 12px; }
+
+.dash-primary-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px; margin-bottom: 12px;
+}
+@media (max-width: 600px) { .dash-primary-grid { grid-template-columns: 1fr; } }
+.stat-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+}
+.stat-card.primary { padding: 16px 18px; }
+.stat-card .num {
+  font-size: 32px; font-weight: 600; line-height: 1.08;
+  color: var(--ink); letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+}
+.stat-card .lbl { font-size: 12.5px; color: var(--ink-muted); margin-top: 6px; font-weight: 500; }
+.stat-card .sub { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; }
+
+.dash-secondary-strip {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); margin-bottom: 16px; overflow: hidden;
+}
+@media (max-width: 600px) { .dash-secondary-strip { grid-template-columns: 1fr; } }
+.dash-mini-stat {
+  padding: 12px 16px;
+  border-right: 1px solid var(--border);
+}
+.dash-mini-stat:last-child { border-right: 0; }
+@media (max-width: 600px) {
+  .dash-mini-stat { border-right: 0; border-bottom: 1px solid var(--border); }
+  .dash-mini-stat:last-child { border-bottom: 0; }
+}
+.mini-num {
+  font-size: 20px; font-weight: 600; line-height: 1.15;
+  color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.mini-lbl { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+.mini-hint { font-size: 11px; color: var(--ink-soft); margin-top: 1px; }
+
+.dash-goal {
+  padding: 12px 14px; margin-bottom: 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+.dash-goal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--ink-muted);
+}
+.dash-goal-nums { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.dash-section-title {
+  margin: 0; font-size: 11.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft);
+}
+.dash-chart-card {
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); padding: 16px; margin-bottom: 20px;
+}
+.dash-chart-top {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; margin-bottom: 6px;
+}
+.dash-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--ink-muted); }
+.dash-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.dash-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.dash-dot.draft { background: var(--ink); opacity: 0.85; }
+.dash-dot.pub { background: var(--ok); }
+.dash-chart-readout {
+  font-size: 12.5px; color: var(--ink-muted); margin-bottom: 14px;
+  min-height: 18px; font-variant-numeric: tabular-nums;
+}
+.dash-bars {
+  display: grid; grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 6px; height: 108px; align-items: end;
+  border-bottom: 1px solid var(--border-strong);
+  padding-top: 8px;
+  background: linear-gradient(to bottom, transparent 49%, var(--border) 50%, transparent 51%);
+}
+.dash-bar-col {
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 100%; padding: 0 1px; border-radius: 4px 4px 0 0;
+  background: transparent;
+}
+.dash-bar-col:hover, .dash-bar-col:focus-visible {
+  background: var(--bg-hover); outline-offset: 0;
+}
+.dash-bar-stack {
+  width: 100%; max-width: 24px; height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+}
+.dash-seg { display: block; width: 100%; border-radius: 2px 2px 0 0; }
+.dash-seg.draft { background: var(--ink); opacity: 0.85; }
+.dash-seg.pub { background: var(--ok); }
+.dash-seg.zero { height: 2px; background: var(--border-strong); opacity: 0.55; border-radius: 1px; }
+.dash-bar-col.today .dash-seg.zero { background: var(--ink-muted); opacity: 0.75; }
+.dash-chart-axis {
+  display: flex; justify-content: space-between; margin-top: 7px;
+  font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.dash-note { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+
+.dash-recent-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+.dash-link-btn {
+  padding: 2px 4px; font-size: 12px; color: var(--ink-muted); width: auto;
+}
+.dash-link-btn:hover { color: var(--ink); background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.dash-recent-list {
+  display: flex; flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+.dash-recent-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: 100%; padding: 12px 6px; border-radius: 0;
+  border-bottom: 1px solid var(--border);
+}
+.dash-recent-row:hover { background: var(--bg-hover); }
+.dash-recent-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.dash-recent-title { font-size: 13.5px; font-weight: 550; color: var(--ink); }
+.dash-recent-preview { font-size: 12.5px; color: var(--ink-muted); }
+.dash-recent-meta {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.dash-sep { opacity: 0.6; }
+.dash-recent-open { font-size: 12px; color: var(--ink-soft); white-space: nowrap; flex: none; }
+.dash-recent-row:hover .dash-recent-open { color: var(--ink); }
+.dash-empty {
+  padding: 28px 16px; text-align: center;
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+
+/* Studio tab polish (shared across Drafts, Threads, Dashboard, Timer, Prefs, Backup, Shortcuts) */
+.dlg-tabs { padding: 0 18px; gap: 4px; }
+.dlg-tabs button {
+  padding: 10px 12px; border-radius: 0;
+  border-bottom: 1.5px solid transparent; margin-bottom: -1px;
+}
+.dlg-tabs button:hover { background: transparent; color: var(--ink); }
+.dlg-tabs button[aria-selected="true"] {
+  background: transparent; color: var(--ink);
+  border-bottom-color: var(--ink); font-weight: 550;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-bar-col, .dash-recent-row, .progress-fill { transition: none !important; }
+}
 
 /* Settings grid */
 .pref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -431,6 +595,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.56); backdrop-filter: blur(4px); 
     <button id="footer-wallpapers" title="Change background wallpaper" aria-label="Change background wallpaper">${icon("picture")}</button>
     <button id="footer-prefs" title="Preferences">${icon("sliders")} <span>Prefs</span></button>
   </div>
+  <a id="footer-star" class="sidebar-star" href="https://github.com/mugenkyou/x-writing-studio" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub">${icon("star")} <span>Star on GitHub</span></a>
 
   <div id="options" popover>
     <button id="open-drafts">${icon("list")} Draft manager</button>
@@ -924,22 +1089,24 @@ function renderLibrary() {
     }
   }
 
-  // My posts (published / observed / archived)
+  // My posts (strictly verified published / archived / profile-verified posts only, newest first)
   const postList = get("#threads");
   postList.replaceChildren();
-  const posts = sortedRows.filter((row) => {
-    if (row.type !== "threads" || !row.original) return false;
-    const src = WO.postSource(row);
-    if (libraryFilter === "drafts" || libraryFilter === "threadDrafts")
-      return false;
-    if (
-      ["published", "observed", "archived"].includes(libraryFilter) &&
-      src !== libraryFilter
-    )
-      return false;
-    if (!query) return true;
-    return (row.text || "").toLowerCase().includes(query);
-  });
+  const posts = sortedRows
+    .filter((row) => {
+      if (!WO.isVerifiedMyPost(row, account)) return false;
+      const src = WO.postSource(row);
+      if (libraryFilter === "drafts" || libraryFilter === "threadDrafts")
+        return false;
+      if (
+        ["published", "observed", "archived"].includes(libraryFilter) &&
+        src !== libraryFilter
+      )
+        return false;
+      if (!query) return true;
+      return (row.text || "").toLowerCase().includes(query);
+    })
+    .sort(WO.comparePostsNewestFirst);
   get("#posts-count").textContent = String(posts.length);
   get("#more").hidden = posts.length <= visibleThreads;
   const slice = posts.slice(0, visibleThreads);
@@ -1023,7 +1190,11 @@ async function loadAccountData(name) {
   loaded = true;
   attachDraftButton(document.querySelector('[data-write-only="form"]'));
   renderLibrary();
-  if (typeof profileColumn !== "undefined" && profileColumn) {
+  if (
+    typeof profileColumn !== "undefined" &&
+    profileColumn &&
+    WO.classifyRoute(location.pathname, name).profilePosts
+  ) {
     collectThreads(profileColumn.querySelectorAll("article"));
   }
 }
@@ -1107,14 +1278,21 @@ function syncAccount(profile, accountControl) {
   });
 }
 
-// Use only the signed-in user's own timestamp links, never the Home timeline.
+// Collect strictly from the signed-in user's own Posts tab — never Home,
+// other people's profiles, Replies, Reposts, or embedded quoted posts.
 function collectThreads(posts) {
+  if (!loaded || !account) return;
+  if (!WO.classifyRoute(location.pathname, account).profilePosts) return;
   const additions = {};
   for (const post of posts) {
     if (!post.isConnected) continue;
+    if (post.closest?.('[data-wo-rec], [data-testid="placementTracking"], div[role="link"]')) {
+      continue;
+    }
     const entry = readArticle(post);
     if (!entry) continue;
-    const original = entry.author === account && !isReply(post);
+    const original =
+      entry.author === account && !entry.isReply && !entry.isRepost;
     post.toggleAttribute("data-wo-excluded", !original);
     const cell = post.closest?.('[data-testid="cellInnerDiv"]');
     if (cell) {
@@ -1124,20 +1302,21 @@ function collectThreads(posts) {
       cell.toggleAttribute("data-wo-excluded-cell", !hasVisibleArticle);
     }
     if (!original) continue;
+    const key = account + ":threads:" + entry.id;
+    const old = items[key];
+    // Never downgrade a confirmed published or archive entry to observed.
+    if (old?.published || old?.archive) continue;
     const row = {
       type: "threads",
       original: true,
+      verified: true,
       source: "observed",
+      author: account,
       id: entry.id,
       text: entry.text,
-      date: entry.date,
+      date: entry.hasDate ? entry.date : old?.date || 0,
     };
-    const key = keyFor(row);
-    const old = items[key];
-    if (
-      !old?.original ||
-      (old.text !== row.text && !old.archive && !old.published)
-    ) {
+    if (!old?.original || !old.verified || old.author !== account || old.text !== row.text) {
       additions[key] = row;
     }
   }
@@ -1222,7 +1401,15 @@ function writeEditorText(target, text) {
 // Prefer X's own router links; save non-empty composer text before leaving Home.
 get("aside").addEventListener("click", async (event) => {
   const link = event.target.closest("a");
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+  if (
+    !link ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    link.target === "_blank" ||
+    link.origin !== location.origin
+  )
     return;
   event.preventDefault();
   const path = link.pathname;
