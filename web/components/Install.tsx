@@ -26,9 +26,10 @@ export function Install() {
           ))}
         </ol>
         <div className="mt-14 flex flex-wrap items-center gap-3">
-          <Magnetic><a className="btn btn-solid" href={ZIP} download>Download for Chrome</a></Magnetic>
+          <Magnetic><a className="btn btn-solid" href={ZIP}>Download for Chrome</a></Magnetic>
           <Magnetic><a className="btn btn-line" href={GITHUB} target="_blank" rel="noopener noreferrer">View on GitHub</a></Magnetic>
         </div>
+        <p className="mt-4 text-sm text-muted"><a href="/download" className="underline-sweep">Full installation and troubleshooting guide</a></p>
         <div className="mt-6 flex max-w-2xl items-center gap-4 border border-line bg-black py-2 pl-4 pr-2">
           <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px]">{CLONE}</code>
           <button

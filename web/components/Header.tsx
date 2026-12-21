@@ -4,9 +4,9 @@ import { GITHUB } from "@/lib/links";
 import { DownloadButton } from "./DownloadButton";
 
 const NAV = [
-  ["Product", "#product"],
-  ["How it works", "#install"],
-  ["Privacy", "#privacy"],
+  ["Product", "/#product"],
+  ["How it works", "/#install"],
+  ["Privacy", "/privacy"],
 ] as const;
 
 export function Header() {
@@ -15,7 +15,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
       <div className="wrap flex h-16 items-center justify-between gap-4">
-        <a href="#top" className="flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium">
+        <a href="/" className="flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium">
           <img src="/mark-white.svg" width={28} height={28} alt="" />
           Write Only for X
         </a>

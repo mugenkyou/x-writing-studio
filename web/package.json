@@ -2,9 +2,7 @@
   "name": "write-only-for-x",
   "private": true,
   "scripts": {
-    "predev": "node scripts/zip.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/zip.mjs",
     "build": "next build",
     "start": "next start"
   },

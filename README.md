@@ -38,7 +38,7 @@ Opening X to write one thought usually ends in twenty minutes of reading other p
 
 ## Install
 
-1. [Download the ZIP](https://github.com/mugenkyou/x-writing-studio/archive/refs/heads/main.zip) and unzip it somewhere permanent.
+1. [Download the ZIP](https://github.com/mugenkyou/x-writing-studio/releases/download/v1.0.0/write-only-for-x-v1.0.0.zip) and unzip it somewhere permanent.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the **`extension`** folder.
 4. Open or refresh [x.com/home](https://x.com/home).

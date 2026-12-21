@@ -1,15 +1,16 @@
-import { GITHUB, LICENSE, STORE_URL, ZIP } from "@/lib/links";
+import { GITHUB, ISSUES, RELEASES, STORE_URL } from "@/lib/links";
 import { DownloadButton } from "./DownloadButton";
 
 const COLUMNS: [string, [string, string][]][] = [
-  ["Product", [["Overview", "#top"], ["Features", "#product"], ["Interface", "#interface"], ["Installation", "#install"]]],
+  ["Product", [["Overview", "/"], ["Features", "/#product"], ["Interface", "/#interface"], ["Download", "/download"]]],
   ["Resources", [
+    ["Support", "/support"],
     ["GitHub", GITHUB],
-    ["Download ZIP", ZIP],
+    ["Releases", RELEASES],
+    ["Report an issue", ISSUES],
     ...(STORE_URL ? ([["Chrome Web Store", STORE_URL]] as [string, string][]) : []),
-    ["Report an issue", `${GITHUB}/issues`],
   ]],
-  ["Legal", [["MIT License", LICENSE], ["Privacy", "#privacy"], ["Bencho blocks (MIT)", "https://bencho.dev"]]],
+  ["Legal", [["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["License", "/license"]]],
 ];
 
 export function Footer() {

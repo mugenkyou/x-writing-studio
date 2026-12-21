@@ -17,7 +17,7 @@ export function DownloadButton({ className = "" }: { className?: string }) {
       <a
         className="btn btn-solid w-full"
         href={STORE_URL || ZIP}
-        {...(STORE_URL ? { target: "_blank", rel: "noopener noreferrer" } : { download: true })}
+        {...(STORE_URL ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
         <ChromeIcon />
         {STORE_URL ? "Add to Chrome" : "Download for Chrome"}
