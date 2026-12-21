@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="web/public/mark-black.svg" width="72" alt="">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-white.png">
+  <img src="web/public/mark-black.svg" width="120" alt="X Writing Studio logo">
+</picture>
 
 # X Writing Studio
 
