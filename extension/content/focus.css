@@ -919,6 +919,16 @@ html.wo-thread-loading::before {
   }
 }
 
+/* While My Profile portfolio overlay is active, keep native X <main> mounted
+   (so live buttons & IntersectionObserver work) while visually hiding it. */
+html.wo-portfolio-active {
+  overflow: hidden !important;
+}
+html.wo-portfolio-active main {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* Framed artwork workspace rim on wide viewports */
 @media (min-width: 1060px) {
   .write-only-home {

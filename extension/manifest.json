@@ -50,6 +50,7 @@
         "content/studio.js",
         "content/history.js",
         "content/posts.js",
+        "content/profile.js",
         "content/drafts.js",
         "content/focus.js"
       ],

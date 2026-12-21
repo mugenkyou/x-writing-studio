@@ -83,6 +83,7 @@ const WO = (() => {
   const PROFILE_TABS = new Set([
     "",
     "with_replies",
+    "reposts",
     "media",
     "likes",
     "articles",

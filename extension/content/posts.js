@@ -10,7 +10,10 @@ function readArticle(post) {
       if (!t.closest?.('div[role="link"]')) { time = t; break; }
     }
   }
-  const timeLink = time?.closest?.("a[href*='/status/']") || post.querySelector("a[href*='/status/']");
+  const timeLink =
+    time?.closest?.("a[href*='/status/']") ||
+    post.querySelector("a[href*='/status/']") ||
+    post.closest?.("li")?.querySelector("a[href*='/status/']");
   const rawPath = timeLink?.pathname || timeLink?.getAttribute?.("href") || "";
   const match = rawPath.match(/^\/(\w+)\/status\/(\d+)/);
   if (!match) return null;

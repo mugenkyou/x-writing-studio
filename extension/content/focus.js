@@ -150,6 +150,7 @@ function teardownFocus() {
   surfaceObserver.disconnect();
   accountObserver.disconnect();
   if (typeof watchProfile === "function") watchProfile(null);
+  if (typeof teardownPortfolio === "function") teardownPortfolio();
   if (typeof stopPublishWatch === "function") stopPublishWatch();
   if (typeof detachComposerUI === "function") detachComposerUI();
   stripInjectedAttributes();
@@ -165,6 +166,7 @@ function teardownFocus() {
     "write-only-home",
     "wo-native",
     "wo-profile",
+    "wo-portfolio-active",
     "wo-expanded",
     "wo-resizing",
   );
@@ -288,6 +290,7 @@ function update() {
       composer === currentComposer &&
       marked.every((element) => element.isConnected)
     ) {
+      if (typeof syncPortfolioView === "function") syncPortfolioView(route, activeMain, column);
       return;
     }
 
@@ -326,6 +329,7 @@ function update() {
       return;
     showPanel(activeMain);
     if (typeof syncReaderOnRoute === "function") syncReaderOnRoute();
+    if (typeof syncPortfolioView === "function") syncPortfolioView(route, activeMain, column);
     if (!activeMain) return;
     markChromeSiblings(activeMain);
 

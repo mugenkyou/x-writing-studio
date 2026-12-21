@@ -697,6 +697,7 @@ function applyPreferences(next) {
     );
   }
   if (typeof updateComposerMetrics === "function") updateComposerMetrics();
+  if (typeof schedulePortfolioRender === "function") schedulePortfolioRender();
 }
 
 async function savePreferences(patch) {
