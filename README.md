@@ -12,7 +12,7 @@
 A Chrome extension that turns X into a quiet writing desk: no timeline, no trends,<br>
 the real composer, and drafts that stay on your computer.
 
-[Install](#install) · [Features](#features) · [Shortcuts](#shortcuts) · [Privacy](#privacy)
+[Add to Chrome](https://chromewebstore.google.com/detail/x-writing-studio/jcaicebkgiagckijajcpnhhinpmilddp) · [Install](#install) · [Features](#features) · [Shortcuts](#shortcuts) · [Privacy](#privacy)
 
 </div>
 
@@ -37,6 +37,8 @@ Opening X to write one thought usually ends in twenty minutes of reading other p
 | **Backups** | Export and import everything as JSON. |
 
 ## Install
+
+**[Add it from the Chrome Web Store](https://chromewebstore.google.com/detail/x-writing-studio/jcaicebkgiagckijajcpnhhinpmilddp)**, or install it by hand:
 
 1. [Download the ZIP](https://github.com/mugenkyou/x-writing-studio/releases/download/v1.1.0/write-only-for-x-v1.1.0.zip) and unzip it somewhere permanent.
 2. Open `chrome://extensions` and turn on **Developer mode**.

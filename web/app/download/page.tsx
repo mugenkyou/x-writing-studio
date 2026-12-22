@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Doc } from "@/components/Doc";
-import { GITHUB, RELEASES, VERSION, ZIP } from "@/lib/links";
+import { GITHUB, RELEASES, STORE_URL, VERSION, ZIP } from "@/lib/links";
 
 export const metadata: Metadata = { title: "Download and install · Write Only for X" };
 
 export default function Download() {
   return (
     <Doc title="Download and install">
-      <p>Version {VERSION} for desktop Google Chrome. It is not yet on the Chrome Web Store, so you install it by hand. It takes about two minutes.</p>
+      <p>The easiest way is to <a href={STORE_URL}>add it from the Chrome Web Store</a>.</p>
+      <p>To install version {VERSION} by hand on desktop Google Chrome, follow the steps below. It takes about two minutes.</p>
       <p><a href={ZIP}>Download write-only-for-x-v{VERSION}.zip</a> or see all <a href={RELEASES}>GitHub releases</a>.</p>
 
       <h2>What’s new in v{VERSION}</h2>

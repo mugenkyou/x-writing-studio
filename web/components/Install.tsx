@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { GITHUB, ZIP } from "@/lib/links";
+import { DownloadButton } from "./DownloadButton";
 import { Magnetic } from "./Magnetic";
 
 const STEPS = [
@@ -26,7 +27,8 @@ export function Install() {
           ))}
         </ol>
         <div className="mt-14 flex flex-wrap items-center gap-3">
-          <Magnetic><a className="btn btn-solid" href={ZIP}>Download for Chrome</a></Magnetic>
+          <DownloadButton />
+          <Magnetic><a className="btn btn-line" href={ZIP}>Download ZIP</a></Magnetic>
           <Magnetic><a className="btn btn-line" href={GITHUB} target="_blank" rel="noopener noreferrer">View on GitHub</a></Magnetic>
         </div>
         <p className="mt-4 text-sm text-muted"><a href="/download" className="underline-sweep">Full installation and troubleshooting guide</a></p>
